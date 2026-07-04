@@ -1,0 +1,2071 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机抽查单词 - 托福/雅思核心词汇抽背系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "Times New Roman", serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: #2d3748;
+            padding: 2rem 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid #cbd5e0;
+            padding-bottom: 1rem;
+        }
+        h1 {
+            color: #2c5282;
+            font-weight: 600;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+        }
+        .subtitle {
+            color: #718096;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+        .tab-nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #cbd5e0;
+        }
+        .tab-btn {
+            padding: 0.8rem 1.6rem;
+            border: none;
+            background: #e2e8f0;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 6px 6px 0 0;
+        }
+        .tab-btn.active {
+            background: #3182ce;
+            color: white;
+        }
+        .panel-box {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .row-flex {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+        .col-50 {
+            flex: 1;
+            min-width: 320px;
+        }
+        h3 {
+            color: #2c5282;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            border-left: 4px solid #3182ce;
+            padding-left: 0.8rem;
+        }
+        input[type="number"], input[type="text"], textarea, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            margin: 0.6rem 0 1rem;
+        }
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        button {
+            padding: 0.8rem 1.8rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background-color: #3182ce;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2b6cb0;
+        }
+        .btn-success {
+            background-color: #38a169;
+            color: white;
+        }
+        .btn-warning {
+            background-color: #dd6b20;
+            color: white;
+        }
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        /* 单词大卡片样式 */
+        .word-card {
+            padding: 4rem 2rem;
+            text-align: center;
+            background: linear-gradient(145deg, #f7fafc, #edf2f7);
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .word-chinese {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 0.8rem;
+        }
+        .word-pos {
+            font-size: 1.4rem;
+            color: #3182ce;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        .word-phonetic {
+            font-size: 1.6rem;
+            color: #4a5568;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+        .spell-input {
+            width: 70%;
+            margin: 0 auto;
+            font-size: 1.4rem;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        .tip-text {
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            color: #718096;
+        }
+        .text-correct {
+            color: #38a169;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+        .text-wrong {
+            color: #e53e3e;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+        /* 成绩表格 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 0.8rem;
+            text-align: center;
+        }
+        th {
+            background-color: #edf2f7;
+            color: #2c5282;
+        }
+        .error-word-list {
+            margin-top: 1rem;
+            line-height: 1.8;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .label-text {
+            font-weight: 500;
+            color: #4a5568;
+        }
+        .student-log {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f0f4f9;
+            border-radius: 8px;
+        }
+        .wordlib-day-block {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 8px;
+        }
+        .wordlib-item {
+            display: inline-block;
+            padding: 4px 8px;
+            margin: 4px;
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>随机抽查单词 · 托福/雅思核心词汇抽背系统</h1>
+        <p class="subtitle">单人完成全部词汇后切换下一位考生 | 词库筛选/新增词汇/发音朗读/复读发音/对错音效提示</p>
+    </header>
+    <!-- 顶部标签栏 -->
+    <div class="tab-nav">
+        <button class="tab-btn active" data-tab="test-tab">单词抽查</button>
+        <button class="tab-btn" data-tab="lib-tab">词库查看&新增</button>
+    </div>
+    <!-- 【Tab1 单词抽查页面】 -->
+    <div id="test-tab" class="tab-content">
+        <!-- 初始化配置区域 -->
+        <div class="panel-box" id="setup-area">
+            <div class="row-flex">
+                <div class="col-50">
+                    <h3>检测参数设置</h3>
+                    <label class="label-text">选择词库范围</label>
+                    <select id="select-day-lib">
+                        <option value="all">全部词库</option>
+                        <option value="Day1">Day1</option>
+                        <option value="Day2">Day2</option>
+                        <option value="Day3">Day3</option>
+                        <option value="Day4">Day4</option>
+                        <option value="Day5">Day5</option>
+                        <option value="Day6">Day6</option>
+                    <option value="Day7">Day7</option>
+                    <option value="Day8">Day8</option>
+                    <option value="Day9">Day9</option>
+                    <option value="Day10">Day10</option>
+                    <option value="Day11">Day11</option>
+                    <option value="Day12">Day12</option>
+                    <option value="Day13">Day13</option>
+                    <option value="Day14">Day14</option>
+                    <option value="Day15">Day15</option>
+                    <option value="Day16">Day16</option>
+                    <option value="Day17">Day17</option>
+                    <option value="Day18">Day18</option>
+                    <option value="Day19">Day19</option>
+                    <option value="Day20">Day20</option>
+                    <option value="Day21">Day21</option>
+                    <option value="Day22">Day22</option>
+                    <option value="Day23">Day23</option>
+                    <option value="Day24">Day24</option>
+                    <option value="Day25">Day25</option>
+                    <option value="Day26">Day26</option>
+                    <option value="Day27">Day27</option>
+                    </select>
+                    <label class="label-text">单次抽查单词总数</label>
+                    <input type="number" id="total-word-num" min="1" max="999" value="20">
+                    <div class="btn-group">
+                        <button class="btn-primary" id="start-btn">进入测试，开始录入考生</button>
+                    </div>
+                    <div class="student-log" id="tested-student-log">
+                        <p>已完成测试考生：无</p>
+                    </div>
+                </div>
+                <div class="col-50">
+                    <h3>系统规则说明</h3>
+                    <ul style="line-height:1.8;color:#4a5568;padding-left:1rem;">
+                        <li>可选择单日词库或全部词汇随机抽取，单人测试单词不重复</li>
+                        <li>每位考生独立完成设定全部单词，完成后再录入下一人</li>
+                        <li>展示单词词性、音标、释义，支持点击复读单词发音</li>
+                        <li>输入框关闭自动拼写提示，纯靠记忆手动输入单词</li>
+                        <li>答对绿色提示音、答错红色提示音，提交后展示正确拼写</li>
+                        <li>全部考生测试完毕，一键查看所有人正确率与专属错题</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- 考生录入+单词答题区域 -->
+        <div class="panel-box hidden" id="test-area">
+            <h3>当前考生录入</h3>
+            <label class="label-text">输入本次测试考生姓名</label>
+            <input type="text" id="current-student-name" placeholder="输入考生姓名，点击开始单人测试">
+            <button class="btn-success" id="start-single-test">开始该考生单词测试</button>
+            <div class="word-card hidden" id="card-container">
+                <div class="word-chinese" id="show-chinese"></div>
+                <!-- 新增词性展示区域 -->
+                <div class="word-pos" id="show-pos"></div>
+                <div class="word-phonetic" id="show-phonetic"></div>
+                <!-- 关闭自动补全、拼写检查 -->
+                <input class="spell-input" id="spell-input" autocomplete="off" spellcheck="false" placeholder="在此输入英文单词拼写">
+                <div id="feedback-text"></div>
+                <p class="tip-text" id="current-user-tip">当前考生： | 单词进度：0/0</p>
+                <div class="btn-group" style="justify-content:center;margin-top:2rem;">
+                    <button class="btn-primary" id="repeat-audio">复读单词发音</button>
+                    <button class="btn-success" id="submit-spell">提交拼写</button>
+                    <button class="btn-warning" id="next-word">跳过本词（记错误）</button>
+                    <button class="btn-primary" id="finish-student">结束当前考生测试</button>
+                </div>
+            </div>
+            <div class="btn-group" style="margin-top: 2rem;">
+                <button class="btn-primary" id="show-all-result">查看全部考生成绩与错题</button>
+                <button class="btn-warning" id="back-setup">返回设置页（清空所有成绩）</button>
+            </div>
+        </div>
+        <!-- 成绩与错题汇总区域 -->
+        <div class="panel-box hidden" id="result-area">
+            <h3>全部考生测试完成 · 成绩统计总表</h3>
+            <table id="score-table">
+                <thead>
+                    <tr>
+                        <th>考生姓名</th>
+                        <th>答对数量</th>
+                        <th>答错数量</th>
+                        <th>测试总词数</th>
+                        <th>正确率</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <h3 style="margin-top:2rem;">各考生专属错误词汇清单</h3>
+            <div id="all-error-word" class="error-word-list"></div>
+            <div class="btn-group" style="margin-top:1.5rem;">
+                <button class="btn-primary" id="restart-btn">重新开启新一轮测试</button>
+            </div>
+        </div>
+    </div>
+    <!-- 【Tab2 词库查看&新增页面】 -->
+    <div id="lib-tab" class="tab-content hidden">
+        <div class="panel-box">
+            <h3>新增词汇入库</h3>
+            <label class="label-text">选择要新增到的Day</label>
+            <select id="add-lib-day">
+                <option value="Day1">Day1</option>
+                <option value="Day2">Day2</option>
+                <option value="Day3">Day3</option>
+                <option value="Day4">Day4</option>
+                <option value="Day5">Day5</option>
+                <option value="Day6">Day6</option>
+                <option value="Day7">Day7</option>
+                <option value="Day8">Day8</option>
+                <option value="Day9">Day9</option>
+                <option value="Day10">Day10</option>
+                <option value="Day11">Day11</option>
+                <option value="Day12">Day12</option>
+                <option value="Day13">Day13</option>
+                <option value="Day14">Day14</option>
+                <option value="Day15">Day15</option>
+                <option value="Day16">Day16</option>
+                <option value="Day17">Day17</option>
+                <option value="Day18">Day18</option>
+                <option value="Day19">Day19</option>
+                <option value="Day20">Day20</option>
+                <option value="Day21">Day21</option>
+                <option value="Day22">Day22</option>
+                <option value="Day23">Day23</option>
+                <option value="Day24">Day24</option>
+                <option value="Day25">Day25</option>
+                <option value="Day26">Day26</option>
+                <option value="Day27">Day27</option>
+            </select>
+            <label class="label-text">每行一条词汇，格式：英文|词性|中文释义|音标</label>
+            <textarea id="new-word-input" placeholder="示例：
+apple|n.|苹果|/ˈæpl/
+banana|n.|香蕉|/bəˈnɑːnə/"></textarea>
+            <button class="btn-success" id="add-word-btn">追加词汇到词库</button>
+        </div>
+        <div class="panel-box">
+            <h3>完整词库列表（按Day分组）</h3>
+            <div id="word-lib-view"></div>
+        </div>
+    </div>
+    <!-- 音效元素 -->
+    <audio id="audio-correct" src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3">
+    <audio id="audio-wrong" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3">
+    <script>
+        // 原始词库数据：全部新增pos词性字段
+        let wordLibAll = {
+            Day1: [
+                {en:"air",pos:"n./v.",cn:"气氛；空中；播送",phonetic:"/ɛr/"},
+                {en:"book",pos:"n./v.",cn:"预订；书",phonetic:"/bʊk/"},
+                {en:"snack",pos:"n.",cn:"小吃；快餐",phonetic:"/snæk/"},
+                {en:"trick",pos:"n./v.",cn:"诡计；花招；欺骗",phonetic:"/trɪk/"},
+                {en:"label",pos:"n./v.",cn:"标签；标注；归类",phonetic:"/ˈleɪbəl/"},
+                {en:"amazed",pos:"adj.",cn:"十分惊奇的",phonetic:"/əˈmeɪzd/"},
+                {en:"reservation",pos:"n.",cn:"预订；保留意见",phonetic:"/ˌrɛzərˈveɪʃən/"},
+                {en:"peanut",pos:"n.",cn:"花生；很少的钱",phonetic:"/ˈpiˌnət/"},
+                {en:"underneath",pos:"prep./adv./n.",cn:"在…底下；下部",phonetic:"/ˌəndərˈniθ/"},
+                {en:"court",pos:"n./v.",cn:"法庭；球场；庭院",phonetic:"/kɔrt/"},
+                {en:"bake",pos:"v.",cn:"烤，烘，焙",phonetic:"/beɪk/"},
+                {en:"yogurt",pos:"n.",cn:"酸奶，酸乳酪",phonetic:"/ˈjoʊgərt/"},
+                {en:"grain",pos:"n.",cn:"谷物；颗粒；纹理",phonetic:"/greɪn/"},
+                {en:"consume",pos:"v.",cn:"消费；消耗",phonetic:"/kənˈsum/"},
+                {en:"confirm",pos:"v.",cn:"确认；证实；批准",phonetic:"/kənˈfərm/"},
+                {en:"feature",pos:"n./v.",cn:"特征；特色；以…为特色",phonetic:"/ˈfiʧər/"},
+                {en:"drive",pos:"v./n.",cn:"驱动；驾驶；驱动力",phonetic:"/draɪv/"},
+                {en:"remove",pos:"v.",cn:"去除；脱去；免职",phonetic:"/riˈmuv/"},
+                {en:"celebrity",pos:"n.",cn:"名人，名流",phonetic:"/səˈlɛbrɪti/"},
+                {en:"room",pos:"n.",cn:"空间；房间；机会",phonetic:"/rum/"},
+                {en:"personality",pos:"n.",cn:"个性；名人；特色",phonetic:"/ˌpərsəˈnælɪti/"},
+                {en:"authority",pos:"n.",cn:"权威；当局；权力",phonetic:"/əˈθɔrəti/"},
+                {en:"relate",pos:"v.",cn:"联系；讲述",phonetic:"/rɪˈleɪt/"},
+                {en:"brush",pos:"n./v.",cn:"刷子；轻拂；刷",phonetic:"/brəʃ/"},
+                {en:"mirror",pos:"n./v.",cn:"反映；镜子；写照",phonetic:"/ˈmɪrər/"},
+                {en:"particular",pos:"adj./n.",cn:"特定的；特别的；挑剔的",phonetic:"/ˌpɑˈtɪkjələr/"},
+                {en:"film",pos:"n./v.",cn:"电影；薄膜；拍摄",phonetic:"/fɪlm/"},
+                {en:"belt",pos:"n./v.",cn:"地带；腰带；系住",phonetic:"/bɛlt/"},
+                {en:"shelf",pos:"n.",cn:"架子；大陆架",phonetic:"/ʃɛlf/"},
+                {en:"episode",pos:"n.",cn:"事件；插曲；一集",phonetic:"/ˈɛpɪˌsoʊd/"},
+                {en:"signal",pos:"n./v.",cn:"信号；标志；发信号",phonetic:"/ˈsɪgnəl/"},
+                {en:"fold",pos:"v./n.",cn:"折叠；褶痕",phonetic:"/foʊld/"},
+                {en:"impressive",pos:"adj.",cn:"令人印象深刻的",phonetic:"/ˌɪmˈprɛsɪv/"},
+                {en:"revise",pos:"v.",cn:"修改；修订；复习",phonetic:"/rɪˈvaɪz/"},
+                {en:"square",pos:"n./adj./v.",cn:"正方形；广场；使成方形",phonetic:"/skwɛr/"},
+                {en:"score",pos:"n./v.",cn:"得分；配乐；赢得",phonetic:"/skɔr/"},
+                {en:"community",pos:"n.",cn:"社区；社团；群落",phonetic:"/kəmˈjunɪti/"},
+                {en:"uniform",pos:"adj./n.",cn:"统一的；制服",phonetic:"/ˈjunəˌfɔrm/"},
+                {en:"touch",pos:"v./n.",cn:"谈及；触碰；感动",phonetic:"/təʧ/"},
+                {en:"code",pos:"n./v.",cn:"代码；准则；法典",phonetic:"/koʊd/"},
+                {en:"incredible",pos:"adj.",cn:"难以置信的",phonetic:"/ˌɪnˈkrɛdəbəl/"},
+                {en:"regular",pos:"adj.",cn:"规律的；普通的；频繁的",phonetic:"/ˈrɛgjələr/"},
+                {en:"participate",pos:"v.",cn:"参与；参加",phonetic:"/pɑrˈtɪsəˌpeɪt/"},
+                {en:"mental",pos:"adj.",cn:"精神的；心理的",phonetic:"/ˈmɛntəl/"},
+                {en:"athletic",pos:"adj.",cn:"运动的；健壮的",phonetic:"/æθˈlɛtɪk/"},
+                {en:"mood",pos:"n.",cn:"情绪；气氛，氛围",phonetic:"/mud/"},
+                {en:"bite",pos:"v./n.",cn:"咬；一口；伤痕",phonetic:"/baɪt/"},
+                {en:"complex",pos:"adj./n.",cn:"复杂的；复合体；情结",phonetic:"/ˈkɑmplɛks/"},
+                {en:"essential",pos:"adj./n.",cn:"至关重要的；基本的",phonetic:"/ɛˈsɛnʃəl/"},
+                {en:"mild",pos:"adj.",cn:"温和的；轻微的",phonetic:"/maɪld/"},
+            ],
+            Day2: [
+                {en:"quit",pos:"v.",cn:"停止；放弃；离职",phonetic:"/kwɪt/"},
+                {en:"promote",pos:"v.",cn:"促进；推广；晋升",phonetic:"/prəˈmoʊt/"},
+                {en:"identify",pos:"v.",cn:"识别；确认；认同",phonetic:"/aɪˈdɛntəˌfaɪ/"},
+                {en:"clear",pos:"adj./v./adv.",cn:"清除；清楚的；彻底地",phonetic:"/klɪr/"},
+                {en:"rainfall",pos:"n.",cn:"降雨量",phonetic:"/ˈreɪnˌfɔl/"},
+                {en:"authority",pos:"n.",cn:"权威；当局；权力",phonetic:"/əˈθɔrəti/"},
+                {en:"resource",pos:"n.",cn:"资源；财力",phonetic:"/ˈrisɔrs/"},
+                {en:"conclude",pos:"v.",cn:"得出结论；结束；缔结",phonetic:"/kənˈklud/"},
+                {en:"renewable",pos:"adj.",cn:"可再生的，可更新的",phonetic:"/riˈnuəbəl/"},
+                {en:"pale",pos:"adj./v.",cn:"苍白的；相形见绌",phonetic:"/peɪl/"},
+                {en:"pollute",pos:"v.",cn:"污染，弄脏",phonetic:"/pəˈlut/"},
+                {en:"flood",pos:"n./v.",cn:"洪水；淹没；充满",phonetic:"/fləd/"},
+                {en:"electronic",pos:"adj.",cn:"电子的",phonetic:"/ˌɪˌlɛkˈtrɑnɪk/"},
+                {en:"enter",pos:"v.",cn:"进入；输入；参加",phonetic:"/ˈɛnər/"},
+                {en:"access",pos:"n./v.",cn:"进入；获取；通道",phonetic:"/ˈækˌsɛs/"},
+                {en:"update",pos:"v./n.",cn:"更新；最新消息",phonetic:"/ˌʌpˈdeɪt/"},
+                {en:"smooth",pos:"adj./v.",cn:"光滑的；顺利的",phonetic:"/smuð/"},
+                {en:"mobile",pos:"adj./n.",cn:"移动的；流动的",phonetic:"/ˈmoʊbəl/"},
+                {en:"ranch",pos:"n.",cn:"牧场，大农场",phonetic:"/rænʧ/"},
+                {en:"ceiling",pos:"n.",cn:"天花板；上限",phonetic:"/ˈsilɪŋ/"},
+                {en:"decorate",pos:"v.",cn:"装饰，装修",phonetic:"/ˈdɛkərˌeɪt/"},
+                {en:"skyscraper",pos:"n.",cn:"摩天大楼",phonetic:"/ˈskaɪˌskreɪpər/"},
+                {en:"odd",pos:"adj.",cn:"奇怪的；奇数的；临时的",phonetic:"/ɑd/"},
+                {en:"pack",pos:"v./n.",cn:"塞满；打包；一包",phonetic:"/pæk/"},
+                {en:"recommend",pos:"v.",cn:"推荐；建议",phonetic:"/ˌrɛkəˈmɛnd/"},
+                {en:"length",pos:"n.",cn:"长度",phonetic:"/lɛŋθ/"},
+                {en:"expedition",pos:"n.",cn:"远征；探险；迅速",phonetic:"/ˌɛkspəˈdɪʃən/"},
+                {en:"setting",pos:"n.",cn:"背景；环境",phonetic:"/ˈsɛtɪŋ/"},
+                {en:"theme",pos:"n.",cn:"主题；题目",phonetic:"/θim/"},
+                {en:"confuse",pos:"v.",cn:"混淆；使困惑",phonetic:"/kənfˈjuz/"},
+                {en:"individual",pos:"adj./n.",cn:"个人的；个体",phonetic:"/ˌɪndəˈvɪʤəwəl/"},
+                {en:"adventure",pos:"n.",cn:"冒险；奇遇",phonetic:"/ədˈvɛnʧər/"},
+                {en:"loaf",pos:"v./n.",cn:"游手好闲；一条面包",phonetic:"/loʊf/"},
+                {en:"commit",pos:"v.",cn:"承诺；犯；投入",phonetic:"/kəˈmɪt/"},
+                {en:"separate",pos:"adj./v.",cn:"分开的；分离；分居",phonetic:"/ˈsɛpərˌeɪt/"},
+                {en:"extreme",pos:"adj./n.",cn:"极端的；极限",phonetic:"/ɪkˈstrim/"},
+                {en:"weigh",pos:"v.",cn:"称重；权衡；有分量",phonetic:"/weɪ/"},
+                {en:"astronaut",pos:"n.",cn:"宇航员",phonetic:"/ˈæstrəˌnɑt/"},
+                {en:"dust",pos:"n./v.",cn:"尘土；除尘",phonetic:"/dəst/"},
+                {en:"neighborhood",pos:"n.",cn:"邻近地区；邻里",phonetic:"/ˈneɪbərˌhʊd/"},
+                {en:"alternative",pos:"adj./n.",cn:"替代的；选择",phonetic:"/ɔlˈtərnətɪv/"},
+                {en:"soil",pos:"n./v.",cn:"土壤；弄脏",phonetic:"/sɔɪl/"},
+                {en:"old-fashioned",pos:"adj.",cn:"老式的，过时的",phonetic:"/ˌoʊldˈfæʃənd/"},
+                {en:"dot",pos:"n./v.",cn:"点；遍布；加点",phonetic:"/dɑt/"},
+                {en:"wheat",pos:"n.",cn:"小麦",phonetic:"/wit/"},
+                {en:"controversial",pos:"adj.",cn:"有争议的",phonetic:"/ˌkɑntrəˈvərʃəl/"},
+                {en:"spoil",pos:"v.",cn:"变质；溺爱；损坏",phonetic:"/spɔɪl/"},
+                {en:"interval",pos:"n.",cn:"间隔；间歇；幕间",phonetic:"/ˈɪntərvəl/"},
+                {en:"crop",pos:"n./v.",cn:"作物；收成；有收成",phonetic:"/krɑp/"},
+                {en:"proportion",pos:"n.",cn:"比例；部分",phonetic:"/prəˈpɔrʃən/"},
+            ],
+            Day3: [
+                {en:"precede",pos:"v.",cn:"先于；在…之前",phonetic:"/prɪˈsid/"},
+                {en:"organic",pos:"adj.",cn:"有机的；器官的",phonetic:"/ɔrˈgænɪk/"},
+                {en:"sustainable",pos:"adj.",cn:"可持续的",phonetic:"/səˈsteɪnəbəl/"},
+                {en:"maintain",pos:"v.",cn:"维持；维护；坚持",phonetic:"/meɪnˈteɪn/"},
+                {en:"undesirable",pos:"adj.",cn:"不利的；不受欢迎的",phonetic:"/ˌəndɪˈzaɪrəbəl/"},
+                {en:"agricultural",pos:"adj.",cn:"农业的",phonetic:"/ˌægrɪˈkəlʧərəl/"},
+                {en:"exhaust",pos:"v./n.",cn:"耗尽；使筋疲力尽；排气管",phonetic:"/ɪgˈzɔst/"},
+                {en:"gross",pos:"adj./n.",cn:"总的；恶心的；毛收入",phonetic:"/groʊs/"},
+                {en:"statistical",pos:"adj.",cn:"统计的",phonetic:"/stəˈtɪstɪkəl/"},
+                {en:"acre",pos:"n.",cn:"英亩",phonetic:"/ˈeɪkər/"},
+                {en:"wipe",pos:"v.",cn:"消除；抹去；擦拭",phonetic:"/waɪp/"},
+                {en:"decisive",pos:"adj.",cn:"决定性的；果断的",phonetic:"/dɪˈsaɪsɪv/"},
+                {en:"hectare",pos:"n.",cn:"公顷",phonetic:"/ˈhɛkˌtɑr/"},
+                {en:"peasant",pos:"n.",cn:"农民",phonetic:"/ˈpɛzənt/"},
+                {en:"desirable",pos:"adj.",cn:"值得拥有的；可取的",phonetic:"/dɪˈzaɪərəbəl/"},
+                {en:"spray",pos:"n./v.",cn:"喷洒；水花；喷雾",phonetic:"/spreɪ/"},
+                {en:"modification",pos:"n.",cn:"修改；调整",phonetic:"/ˌmɑdəfəˈkeɪʃən/"},
+                {en:"cultivation",pos:"n.",cn:"培养；耕作",phonetic:"/ˌkəltɪˈveɪʃən/"},
+                {en:"indigenous",pos:"adj.",cn:"本土的；土著的",phonetic:"/ˌɪnˈdɪʤənəs/"},
+                {en:"precision",pos:"n.",cn:"精确；精准",phonetic:"/priˈsɪʒən/"},
+                {en:"harvest",pos:"n./v.",cn:"收获；收成",phonetic:"/ˈhɑrvəst/"},
+                {en:"manual",pos:"adj./n.",cn:"手册；手工的；体力的",phonetic:"/ˈmænjuəl/"},
+                {en:"bar",pos:"n./v.",cn:"条；栅栏；酒吧；禁止",phonetic:"/bɑr/"},
+                {en:"sink",pos:"v./n.",cn:"下沉；减少；洗涤槽",phonetic:"/sɪŋk/"},
+                {en:"disturb",pos:"v.",cn:"打扰；使不安",phonetic:"/dɪˈstərb/"},
+                {en:"horizontal",pos:"adj.",cn:"水平的；横的",phonetic:"/ˌhɔrəˈzɑntəl/"},
+                {en:"fine",pos:"adj./n./v.",cn:"精美的；好的；罚款",phonetic:"/faɪn/"},
+                {en:"permission",pos:"n.",cn:"许可，准许",phonetic:"/pərˈmɪʃən/"},
+                {en:"survey",pos:"n./v.",cn:"调查；勘测",phonetic:"/ˈsərˌveɪ/"},
+                {en:"tie",pos:"v./n.",cn:"系；束缚；平局；领带",phonetic:"/taɪ/"},
+                {en:"specific",pos:"adj.",cn:"具体的；特定的",phonetic:"/spɪˈsɪfɪk/"},
+                {en:"affect",pos:"v.",cn:"影响；感动",phonetic:"/əˈfɛkt/"},
+                {en:"academic",pos:"adj.",cn:"学术的；学院的",phonetic:"/ˌækəˈdɛmɪk/"},
+                {en:"announce",pos:"v.",cn:"宣布，宣告",phonetic:"/əˈnaʊns/"},
+                {en:"stuff",pos:"n./v.",cn:"东西；填满",phonetic:"/stəf/"},
+                {en:"profession",pos:"n.",cn:"职业；专业",phonetic:"/prəˈfɛʃən/"},
+                {en:"coach",pos:"n./v.",cn:"指导；教练",phonetic:"/koʊʧ/"},
+                {en:"embarrassed",pos:"adj.",cn:"尴尬的；拮据的",phonetic:"/ɪmˈbɛrəst/"},
+                {en:"graph",pos:"n.",cn:"图表",phonetic:"/græf/"},
+                {en:"convenient",pos:"adj.",cn:"方便的；附近的",phonetic:"/kənˈvinjənt/"},
+                {en:"prediction",pos:"n.",cn:"预测；预言",phonetic:"/priˈdɪkʃən/"},
+                {en:"range",pos:"n./v.",cn:"范围；一系列；变化",phonetic:"/reɪnʤ/"},
+                {en:"proper",pos:"adj.",cn:"正确的；恰当的",phonetic:"/ˈprɑpər/"},
+                {en:"switch",pos:"n./v.",cn:"切换；开关",phonetic:"/swɪʧ/"},
+                {en:"remind",pos:"v.",cn:"使想起，提醒",phonetic:"/riˈmaɪnd/"},
+                {en:"assist",pos:"v.",cn:"帮助；协助",phonetic:"/əˈsɪst/"},
+                {en:"collect",pos:"v.",cn:"收集；聚集；征收",phonetic:"/kəˈlɛkt/"},
+                {en:"vote",pos:"n./v.",cn:"投票；选举",phonetic:"/voʊt/"},
+                {en:"authority",pos:"n.",cn:"权威；当局；权力",phonetic:"/əˈθɔrəti/"},
+                {en:"unfair",pos:"adj.",cn:"不公平的",phonetic:"/ˌɔnˈfɛr/"},
+            ],
+            Day4: [
+                {en:"unemployment",pos:"n.",cn:"失业；失业率",phonetic:"/ˌənɪmˈplɔɪmənt/"},
+                {en:"retire",pos:"v.",cn:"退休；离开",phonetic:"/ˌriˈtaɪər/"},
+                {en:"benefit",pos:"n./v.",cn:"受益；益处；福利",phonetic:"/ˈbɛnəfɪt/"},
+                {en:"lack",pos:"n./v.",cn:"缺乏，不足",phonetic:"/læk/"},
+                {en:"contact",pos:"n./v.",cn:"联系；接触",phonetic:"/ˈkɑnˌtækt/"},
+                {en:"donate",pos:"v.",cn:"捐赠，赠送",phonetic:"/ˈdoʊˌneɪt/"},
+                {en:"aware",pos:"adj.",cn:"意识到的；知道的",phonetic:"/əˈwɛr/"},
+                {en:"require",pos:"v.",cn:"需要；要求",phonetic:"/ˌrikˈwaɪər/"},
+                {en:"candidate",pos:"n.",cn:"候选人；应试者",phonetic:"/ˈkænədɪt/"},
+                {en:"advertise",pos:"v.",cn:"做广告；公布",phonetic:"/ˈædvərˌtaɪz/"},
+                {en:"available",pos:"adj.",cn:"可用的；有空的",phonetic:"/əˈveɪləbəl/"},
+                {en:"celebrate",pos:"v.",cn:"庆祝，祝贺",phonetic:"/ˈsɛləˌbreɪt/"},
+                {en:"chain",pos:"n./v.",cn:"链条；一连串；束缚",phonetic:"/ʧeɪn/"},
+                {en:"goods",pos:"n.",cn:"商品，货物",phonetic:"/gʊdz/"},
+                {en:"port",pos:"n.",cn:"港口；左舷",phonetic:"/pɔrt/"},
+                {en:"brand",pos:"n.",cn:"品牌；商标",phonetic:"/brænd/"},
+                {en:"import",pos:"v./n.",cn:"进口；进口商品；意义",phonetic:"/ˌɪmˈpɔrt/"},
+                {en:"convince",pos:"v.",cn:"说服；使确信",phonetic:"/kənˈvɪns/"},
+                {en:"confident",pos:"adj.",cn:"确信的；自信的",phonetic:"/ˈkɑnfədənt/"},
+                {en:"profit",pos:"n./v.",cn:"利润；盈利；获益",phonetic:"/ˈprɑfɪt/"},
+                {en:"upset",pos:"adj./v./n.",cn:"心烦的；使心烦；打乱",phonetic:"/ˈəpˌsɛt/"},
+                {en:"trader",pos:"n.",cn:"商人，生意人",phonetic:"/ˈtreɪdər/"},
+                {en:"effective",pos:"adj.",cn:"有效的；事实上的",phonetic:"/ˈifɛktɪv/"},
+                {en:"order",pos:"n./v.",cn:"订购；顺序；秩序；命令",phonetic:"/ˈɔrdər/"},
+                {en:"export",pos:"v./n.",cn:"出口；输出",phonetic:"/ˈɛkspɔrt/"},
+                {en:"path",pos:"n.",cn:"路线；小路；途径",phonetic:"/pæθ/"},
+                {en:"series",pos:"n.",cn:"系列；连续",phonetic:"/ˈsɪriz/"},
+                {en:"combine",pos:"v.",cn:"结合，联合",phonetic:"/ˈkɑmbaɪn/"},
+                {en:"content",pos:"n./adj./v.",cn:"内容；满意的；使满足",phonetic:"/ˈkɑntɛnt/"},
+                {en:"rent",pos:"n./v.",cn:"租借；租金",phonetic:"/rɛnt/"},
+                {en:"reliable",pos:"adj.",cn:"可靠的；可信的",phonetic:"/rɪˈlaɪəbəl/"},
+                {en:"location",pos:"n.",cn:"位置；地点",phonetic:"/loʊˈkeɪʃən/"},
+                {en:"deliver",pos:"v.",cn:"递送；发表；接生",phonetic:"/dɪˈlɪvər/"},
+                {en:"commute",pos:"v./n.",cn:"通勤；减刑",phonetic:"/kəmˈjut/"},
+                {en:"trend",pos:"n.",cn:"趋势，潮流",phonetic:"/trɛnd/"},
+                {en:"trash",pos:"n.",cn:"垃圾，废物",phonetic:"/træʃ/"},
+                {en:"vehicle",pos:"n.",cn:"车辆；交通工具",phonetic:"/ˈviɪkəl/"},
+                {en:"persuade",pos:"v.",cn:"劝说，说服",phonetic:"/pərsˈweɪd/"},
+                {en:"forever",pos:"adv.",cn:"永远地",phonetic:"/fərˈɛvər/"},
+                {en:"sculpture",pos:"n.",cn:"雕塑品，雕像",phonetic:"/ˈskəlpʧər/"},
+                {en:"border",pos:"n./v.",cn:"边界；镶边；接壤",phonetic:"/ˈbɔrdər/"},
+                {en:"admire",pos:"v.",cn:"欣赏；钦佩",phonetic:"/ædˈmaɪr/"},
+                {en:"pretend",pos:"v.",cn:"假装，佯装",phonetic:"/priˈtɛnd/"},
+                {en:"costume",pos:"n.",cn:"服装，戏装",phonetic:"/ˈkɑstum/"},
+                {en:"represent",pos:"v.",cn:"代表；表示；描绘",phonetic:"/ˌrɛprɪˈzɛnt/"},
+                {en:"quotation",pos:"n.",cn:"引用；报价",phonetic:"/kwoʊˈteɪʃən/"},
+                {en:"drum",pos:"n./v.",cn:"鼓；击鼓",phonetic:"/drəm/"},
+                {en:"familiar",pos:"adj.",cn:"熟悉的",phonetic:"/fəˈmɪljər/"},
+                {en:"technique",pos:"n.",cn:"技术；技巧",phonetic:"/tɛkˈnik/"},
+                {en:"divide",pos:"v.",cn:"分开；分裂；除以",phonetic:"/dɪˈvaɪd/"},
+            ],
+            Day5: [
+                {en:"tube",pos:"n.",cn:"管子",phonetic:"/tub/"},
+                {en:"dirt",pos:"n.",cn:"污垢；泥土；丑闻",phonetic:"/dərt/"},
+                {en:"chemical",pos:"n./adj.",cn:"化学品；化学的",phonetic:"/ˈkɛmɪkəl/"},
+                {en:"afterward",pos:"adv.",cn:"之后，后来",phonetic:"/ˈæftərwərd/"},
+                {en:"scheme",pos:"n./v.",cn:"计划；阴谋；策划",phonetic:"/skim/"},
+                {en:"consult",pos:"v.",cn:"咨询；查阅；商量",phonetic:"/kənˈsəlt/"},
+                {en:"enthusiastic",pos:"adj.",cn:"热情的，热心的",phonetic:"/ɪnˌθuziˈæstɪk/"},
+                {en:"loan",pos:"n./v.",cn:"贷款；借出",phonetic:"/loʊn/"},
+                {en:"remark",pos:"n./v.",cn:"评论；谈及",phonetic:"/rɪˈmɑrk/"},
+                {en:"convinced",pos:"adj.",cn:"确信的，信服的",phonetic:"/kənˈvɪnst/"},
+                {en:"assess",pos:"v.",cn:"评估；评定",phonetic:"/əˈsɛs/"},
+                {en:"slide",pos:"v./n.",cn:"滑动；幻灯片；下滑",phonetic:"/slaɪd/"},
+                {en:"optional",pos:"adj.",cn:"可选的，非强制的",phonetic:"/ˈɔpʃənəl/"},
+                {en:"recall",pos:"v./n.",cn:"回忆；召回",phonetic:"/ˈriˌkɔl/"},
+                {en:"ambitious",pos:"adj.",cn:"费力的；雄心勃勃的",phonetic:"/æmˈbɪʃəs/"},
+                {en:"blame",pos:"v./n.",cn:"责备；归咎于",phonetic:"/bleɪm/"},
+                {en:"sufficient",pos:"adj.",cn:"足够的，充分的",phonetic:"/səˈfɪʃənt/"},
+                {en:"house",pos:"v./n.",cn:"给…住处；收藏",phonetic:"/haʊs/"},
+                {en:"register",pos:"v./n.",cn:"登记；注册；显示",phonetic:"/ˈrɛʤɪstər/"},
+                {en:"recruit",pos:"v./n.",cn:"招募；新成员",phonetic:"/rɪˈkrut/"},
+                {en:"senior",pos:"adj./n.",cn:"高年级的；年长的；上级",phonetic:"/ˈsinjər/"},
+                {en:"honor",pos:"n./v.",cn:"荣誉；尊敬；光荣",phonetic:"/ˈɑnər/"},
+                {en:"illustration",pos:"n.",cn:"说明；插图；例证",phonetic:"/ˌɪləˈstreɪʃən/"},
+                {en:"master",pos:"v./n./adj.",cn:"精通；掌握；主人；硕士",phonetic:"/ˈmæstər/"},
+                {en:"authority",pos:"n.",cn:"权威；当局；权力",phonetic:"/əˈθɔrəti/"},
+                {en:"annual",pos:"adj./n.",cn:"每年的；年度的",phonetic:"/ˈænjuəl/"},
+                {en:"scan",pos:"v./n.",cn:"扫描；浏览",phonetic:"/skæn/"},
+                {en:"scholar",pos:"n.",cn:"学者；奖学金获得者",phonetic:"/ˈskɑlər/"},
+                {en:"flexible",pos:"adj.",cn:"灵活的；弹性的",phonetic:"/ˈflɛksəbəl/"},
+                {en:"host",pos:"n./v.",cn:"主持；主办；主人",phonetic:"/hoʊst/"},
+                {en:"reward",pos:"n./v.",cn:"奖励；回报",phonetic:"/rɪˈwɔrd/"},
+                {en:"severe",pos:"adj.",cn:"严重的；严厉的；剧烈的",phonetic:"/səˈvɪr/"},
+                {en:"certificate",pos:"n.",cn:"证书；凭证",phonetic:"/sərˈtɪfɪkət/"},
+                {en:"commitment",pos:"n.",cn:"承诺；奉献，投入",phonetic:"/kəˈmɪtmənt/"},
+                {en:"folk",pos:"adj./n.",cn:"民间的；人们；家属",phonetic:"/foʊk/"},
+                {en:"rare",pos:"adj.",cn:"罕见的；半熟的",phonetic:"/rɛr/"},
+                {en:"campaign",pos:"n./v.",cn:"运动；战役",phonetic:"/kæmˈpeɪn/"},
+                {en:"enthusiasm",pos:"n.",cn:"热情；热衷的事物",phonetic:"/ɪnˈθuziˌæzəm/"},
+                {en:"deserve",pos:"v.",cn:"值得，应得",phonetic:"/dɪˈzərv/"},
+                {en:"pose",pos:"v./n.",cn:"构成；提出；摆姿势",phonetic:"/poʊz/"},
+                {en:"firm",pos:"adj./n.",cn:"坚定的；公司；稳固的",phonetic:"/fərm/"},
+                {en:"rank",pos:"n./v.",cn:"等级；排；列为",phonetic:"/ræŋk/"},
+                {en:"pursue",pos:"v.",cn:"追求；追赶；从事",phonetic:"/pərˈsu/"},
+                {en:"offend",pos:"v.",cn:"冒犯；犯罪",phonetic:"/əˈfɛnd/"},
+                {en:"electrician",pos:"n.",cn:"电工",phonetic:"/ɪlɛkˈtrɪʃən/"},
+                {en:"division",pos:"n.",cn:"分配；分裂；部门",phonetic:"/dɪˈvɪʒən/"},
+                {en:"mislead",pos:"v.",cn:"误导",phonetic:"/mɪsˈlid/"},
+                {en:"transform",pos:"v.",cn:"转变；变革",phonetic:"/ˈtrænsfɔrm/"},
+                {en:"document",pos:"n./v.",cn:"文件；记录；记载",phonetic:"/ˈdɑkjəmɛnt/"},
+                {en:"faith",pos:"n.",cn:"信任；信仰",phonetic:"/feɪθ/"},
+            ],
+            Day6: [
+                {en:"gender",pos:"n.",cn:"性别",phonetic:"/ˈʤɛndər/"},
+                {en:"seek",pos:"v.",cn:"寻求；寻找",phonetic:"/sik/"},
+                {en:"bet",pos:"v./n.",cn:"打赌；赌注",phonetic:"/bɛt/"},
+                {en:"file",pos:"n./v.",cn:"文件；档案；提交",phonetic:"/faɪl/"},
+                {en:"diverse",pos:"adj.",cn:"多样的；不同的",phonetic:"/dɪˈvərs/"},
+                {en:"concerned",pos:"adj.",cn:"担心的；感兴趣的",phonetic:"/kənˈsərnd/"},
+                {en:"subject",pos:"n./adj./v.",cn:"主题；学科；使服从",phonetic:"/ˈsəbʤɪkt/"},
+                {en:"crash",pos:"v./n.",cn:"碰撞；崩溃；暴跌",phonetic:"/kræʃ/"},
+                {en:"embrace",pos:"v./n.",cn:"拥抱；欣然接受；包括",phonetic:"/ɪmˈbreɪs/"},
+                {en:"arise",pos:"v.",cn:"产生；引起",phonetic:"/əraɪz/"},
+                {en:"conflict",pos:"n./v.",cn:"冲突；矛盾；争执",phonetic:"/ˈkɑnflɪkt/"},
+                {en:"handle",pos:"v./n.",cn:"处理；手柄",phonetic:"/ˈhændəl/"},
+                {en:"grand",pos:"adj.",cn:"宏伟的；重大的",phonetic:"/grænd/"},
+                {en:"submit",pos:"v.",cn:"提交；顺从",phonetic:"/səbˈmɪt/"},
+                {en:"session",pos:"n.",cn:"会议；开庭；一场",phonetic:"/ˈsɛʃən/"},
+                {en:"objective",pos:"adj./n.",cn:"客观的；目标",phonetic:"/əˈbʤɛktɪv/"},
+                {en:"interpret",pos:"v.",cn:"解释；口译；解读",phonetic:"/ˌɪnˈtərprət/"},
+                {en:"urgent",pos:"adj.",cn:"紧急的",phonetic:"/ˈərʤənt/"},
+                {en:"potential",pos:"adj./n.",cn:"潜力；潜在的",phonetic:"/pəˈtɛnʃəl/"},
+                {en:"run",pos:"v./n.",cn:"运行；奔跑；竞赛",phonetic:"/rən/"},
+                {en:"wrap",pos:"v./n.",cn:"完成；包裹；围巾",phonetic:"/ræp/"},
+                {en:"recover",pos:"v.",cn:"恢复；康复；找回",phonetic:"/rɪˈkəvər/"},
+                {en:"curious",pos:"adj.",cn:"好奇的；古怪的",phonetic:"/ˈkjʊriəs/"},
+                {en:"lower",pos:"adj./v.",cn:"降低；放下；较低的",phonetic:"/loʊər/"},
+                {en:"motor",pos:"n.",cn:"发动机；汽车的",phonetic:"/ˈmoʊtər/"},
+                {en:"transfer",pos:"v./n.",cn:"转移；调动；转车",phonetic:"/ˈtrænsfər/"},
+                {en:"automatic",pos:"adj.",cn:"自动的",phonetic:"/ˌɔtəˈmætɪk/"},
+                {en:"activate",pos:"v.",cn:"激活；启动",phonetic:"/ˈæktəˌveɪt/"},
+                {en:"perceive",pos:"v.",cn:"察觉；感知；理解",phonetic:"/pərˈsiv/"},
+                {en:"sprain",pos:"v./n.",cn:"扭伤",phonetic:"/spreɪn/"},
+                {en:"erase",pos:"v.",cn:"擦除；消除",phonetic:"/ɪˈreɪs/"},
+                {en:"neutral",pos:"adj.",cn:"中立的；中性的",phonetic:"/ˈnutrəl/"},
+                {en:"emotional",pos:"adj.",cn:"情绪的；易激动的",phonetic:"/ˈiˌmoʊʃənəl/"},
+                {en:"psychology",pos:"n.",cn:"心理学；心理",phonetic:"/saɪˈkɑləʤi/"},
+                {en:"aspect",pos:"n.",cn:"方面，层面；外观，外表；方位，",phonetic:"/ˈæˌspɛkt/"},
+                {en:"genetic",pos:"adj.",cn:"遗传的；基因的",phonetic:"/ʤəˈnɛtɪk/"},
+                {en:"associate",pos:"v./n.",cn:"联想；关联；结交",phonetic:"/əˈsoʊʃiˌeɪt/"},
+                {en:"intense",pos:"adj.",cn:"强烈的；紧张的",phonetic:"/ˌɪnˈtɛns/"},
+                {en:"state",pos:"n./v.",cn:"状态；国家；陈述",phonetic:"/steɪt/"},
+                {en:"motivate",pos:"v.",cn:"激发；作为…的动机",phonetic:"/ˈmoʊtəˌveɪt/"},
+                {en:"distinct",pos:"adj.",cn:"明显的；不同的",phonetic:"/dɪˈstɪŋkt/"},
+                {en:"cure",pos:"v./n.",cn:"治疗；疗法",phonetic:"/kjʊr/"},
+                {en:"cell",pos:"n.",cn:"细胞；电池；小房间",phonetic:"/sɛl/"},
+                {en:"acquire",pos:"v.",cn:"获得；习得；收购",phonetic:"/əkˈwaɪər/"},
+                {en:"discipline",pos:"n./v.",cn:"纪律；学科；训练",phonetic:"/ˈdɪsəplən/"},
+                {en:"bias",pos:"n./v.",cn:"偏见；偏向",phonetic:"/baɪəs/"},
+                {en:"central",pos:"adj.",cn:"中心的；中央的",phonetic:"/ˈsɛntrəl/"},
+                {en:"treat",pos:"v./n.",cn:"款待；治疗；对待",phonetic:"/trit/"},
+                {en:"entertainment",pos:"n.",cn:"娱乐；款待",phonetic:"/ˌɛnərˈteɪnmənt/"},
+                {en:"perfume",pos:"n./v.",cn:"香水；香味",phonetic:"/pərfˈjum/"},
+            ],
+Day7: [
+  {en:"omelet",pos:"n.",cn:"煎蛋卷",phonetic:"/ˈɑmlət/"},
+  {en:"billboard",pos:"n.",cn:"广告牌",phonetic:"/ˈbɪlˌbɔrd/"},
+  {en:"broccoli",pos:"n.",cn:"西兰花",phonetic:"/ˈbrɑkəli/"},
+  {en:"stove",pos:"n.",cn:"炉灶",phonetic:"/stoʊv/"},
+  {en:"participant",pos:"n.",cn:"参与者",phonetic:"/pɑrˈtɪsəpənt/"},
+  {en:"coverage",pos:"n.",cn:"新闻报道；覆盖范围",phonetic:"/ˈkəvərɪʤ/"},
+  {en:"popularity",pos:"n.",cn:"受欢迎程度",phonetic:"/ˌpɑpjəˈlɛrəti/"},
+  {en:"track",pos:"n./v.",cn:"追踪；轨道；路径",phonetic:"/træk/"},
+  {en:"craft",pos:"n./v.",cn:"工艺；手艺；飞船",phonetic:"/kræft/"},
+  {en:"dietary",pos:"adj.",cn:"饮食的",phonetic:"/ˈdaɪəˌtɛri/"},
+  {en:"pastry",pos:"n.",cn:"油酥糕点",phonetic:"/ˈpeɪstri/"},
+  {en:"bunch",pos:"n./v.",cn:"一束；一群",phonetic:"/bənʧ/"},
+  {en:"demonstration",pos:"n.",cn:"展示；示威",phonetic:"/ˌdɛmənˈstreɪʃən/"},
+  {en:"decade",pos:"n.",cn:"十年",phonetic:"/ˈdɛkeɪd/"},
+  {en:"entrance",pos:"n./v.",cn:"入口；进入；使入迷",phonetic:"/ˈɛntrəns/"},
+  {en:"recommendation",pos:"n.",cn:"推荐；建议",phonetic:"/ˌrɛkəmənˈdeɪʃən/"},
+  {en:"additional",pos:"adj.",cn:"额外的，附加的",phonetic:"/əˈdɪʃənəl/"},
+  {en:"implement",pos:"v./n.",cn:"实施；执行；工具",phonetic:"/ˈɪmpləmənt/"},
+  {en:"guarantee",pos:"v./n.",cn:"保证；担保",phonetic:"/ˌgɛrənˈti/"},
+  {en:"acceptable",pos:"adj.",cn:"可接受的",phonetic:"/əkˈsɛptəbəl/"},
+  {en:"corporation",pos:"n.",cn:"公司；法人",phonetic:"/ˌkɔrpərˈeɪʃən/"},
+  {en:"manufacturer",pos:"n.",cn:"制造商",phonetic:"/ˌmænjəˈfækʧərər/"},
+  {en:"dye",pos:"n./v.",cn:"染料；染色",phonetic:"/daɪ/"},
+  {en:"vertical",pos:"adj.",cn:"垂直的",phonetic:"/ˈvərtɪkəl/"},
+  {en:"domestic",pos:"adj./n.",cn:"国内的；家庭的；驯养的",phonetic:"/dəˈmɛstɪk/"},
+  {en:"advance",pos:"v./n.",cn:"前进；推进；进展",phonetic:"/ədˈvæns/"},
+  {en:"administration",pos:"n.",cn:"管理部门；政府",phonetic:"/ædˌmɪnɪˈstreɪʃən/"},
+  {en:"convenience",pos:"n.",cn:"方便，便利",phonetic:"/kənˈvinjəns/"},
+  {en:"reserve",pos:"v./n.",cn:"保留；预订；储备",phonetic:"/rɪˈzərv/"},
+  {en:"federal",pos:"adj.",cn:"联邦的；中央的",phonetic:"/ˈfɛdərəl/"},
+  {en:"capital",pos:"n./adj.",cn:"资本；首都；大写字母",phonetic:"/ˈkæpɪtəl/"},
+  {en:"exploit",pos:"v./n.",cn:"利用；开发；剥削",phonetic:"/ˌɛkˈsplɔɪt/"},
+  {en:"ethic",pos:"n.",cn:"伦理；道德准则",phonetic:"/ˈɛθɪk/"},
+  {en:"satisfied",pos:"adj.",cn:"满意的；确信的",phonetic:"/ˈsætɪsˌfaɪd/"},
+  {en:"declare",pos:"v.",cn:"宣布；宣称",phonetic:"/dɪˈklɛr/"},
+  {en:"trust",pos:"v./n.",cn:"信任；信托；委托",phonetic:"/trəst/"},
+  {en:"finance",pos:"n./v.",cn:"金融；财政；资助",phonetic:"/ˈfaɪˌnæns/"},
+  {en:"cover",pos:"v./n.",cn:"覆盖；涉及；报道",phonetic:"/ˈkəvər/"},
+  {en:"negotiate",pos:"v.",cn:"谈判；协商",phonetic:"/nɪˈgoʊʃiˌeɪt/"},
+  {en:"concept",pos:"n.",cn:"概念；观念",phonetic:"/ˈkɑnsɛpt/"},
+  {en:"precious",pos:"adj.",cn:"珍贵的；宝贵的",phonetic:"/ˈprɛʃəs/"},
+  {en:"contract",pos:"n./v.",cn:"合同；收缩；感染",phonetic:"/ˈkɑnˌtrækt/"},
+  {en:"reveal",pos:"v./n.",cn:"揭示；透露；展现",phonetic:"/rɪˈvil/"},
+  {en:"minimum",pos:"n./adj.",cn:"最小量；最低的",phonetic:"/ˈmɪnəməm/"},
+  {en:"asset",pos:"n.",cn:"财产，资产；有价值的人(或物)",phonetic:"/ˈæˌsɛt/"},
+  {en:"shift",pos:"v./n.",cn:"转移；改变；轮班",phonetic:"/ʃɪft/"},
+  {en:"external",pos:"adj.",cn:"外部的；外界的",phonetic:"/ɪkˈstərnəl/"},
+  {en:"enhance",pos:"v.",cn:"增强；提高",phonetic:"/ɛnˈhæns/"},
+  {en:"vital",pos:"adj.",cn:"至关重要的；充满活力的",phonetic:"/ˈvaɪtəl/"},
+  {en:"exceed",pos:"v.",cn:"超过；超越",phonetic:"/ɪkˈsid/"},
+],
+Day8: [
+  {en:"investment",pos:"n.",cn:"投资；投入",phonetic:"/ˌɪnˈvɛstmənt/"},
+  {en:"persuasive",pos:"adj.",cn:"有说服力的",phonetic:"/pərsˈweɪsɪv/"},
+  {en:"selection",pos:"n.",cn:"选择；选拔",phonetic:"/səˈlɛkʃən/"},
+  {en:"due",pos:"adj.",cn:"到期的；预期的；应得的",phonetic:"/du/"},
+  {en:"process",pos:"n./v.",cn:"过程；处理；加工",phonetic:"/ˈprɔˌsɛs/"},
+  {en:"initial",pos:"adj./n.",cn:"最初的；首字母",phonetic:"/ˌɪˈnɪʃəl/"},
+  {en:"overall",pos:"adj./adv.",cn:"总体的；全面的",phonetic:"/ˈoʊvərˌɔl/"},
+  {en:"supply",pos:"n./v.",cn:"供应；补给",phonetic:"/səˈplaɪ/"},
+  {en:"atmosphere",pos:"n.",cn:"大气；气氛，氛围",phonetic:"/ˈætməsˌfɪr/"},
+  {en:"turbine",pos:"n.",cn:"涡轮机",phonetic:"/ˈtərbaɪn/"},
+  {en:"scenario",pos:"n.",cn:"情景；方案",phonetic:"/sɪˈnɛrioʊ/"},
+  {en:"restore",pos:"v.",cn:"恢复；修复；归还",phonetic:"/rɪˈstɔr/"},
+  {en:"panel",pos:"n.",cn:"面板；专家组；仪表板",phonetic:"/ˈpænəl/"},
+  {en:"decrease",pos:"v./n.",cn:"减少；降低",phonetic:"/ˈdiˌkris/"},
+  {en:"proposal",pos:"n.",cn:"提议；建议；求婚",phonetic:"/prəˈpoʊzəl/"},
+  {en:"scale",pos:"n./v.",cn:"规模；刻度；比例",phonetic:"/skeɪl/"},
+  {en:"optimistic",pos:"adj.",cn:"乐观的",phonetic:"/ˌɑptɪˈmɪstɪk/"},
+  {en:"deforestation",pos:"n.",cn:"砍伐森林",phonetic:"/dɪˌfɔrɪˈsteɪʃən/"},
+  {en:"raft",pos:"n.",cn:"筏；筏运；木排",phonetic:"/ræft/"},
+  {en:"stream",pos:"n./v.",cn:"溪流；流；一串",phonetic:"/strim/"},
+  {en:"inevitable",pos:"adj.",cn:"不可避免的",phonetic:"/ˌɪˈnɛvətəbəl/"},
+  {en:"devote",pos:"v.",cn:"致力于；奉献",phonetic:"/dɪˈvoʊt/"},
+  {en:"mechanical",pos:"adj.",cn:"机械的；呆板的",phonetic:"/məˈkænɪkəl/"},
+  {en:"grant",pos:"v./n.",cn:"授予；拨款；承认",phonetic:"/grænt/"},
+  {en:"agency",pos:"n.",cn:"机构；代理处",phonetic:"/ˈeɪʤənsi/"},
+  {en:"predictable",pos:"adj.",cn:"可预测的",phonetic:"/prɪˈdɪktəbəl/"},
+  {en:"litter",pos:"n./v.",cn:"垃圾；乱扔；一窝",phonetic:"/ˈlɪtər/"},
+  {en:"rig",pos:"n./v.",cn:"钻塔；帆装；操纵",phonetic:"/rɪg/"},
+  {en:"urban",pos:"adj.",cn:"城市的，都市的",phonetic:"/ˈərbən/"},
+  {en:"crucial",pos:"adj.",cn:"至关重要的",phonetic:"/ˈkruʃəl/"},
+  {en:"calculate",pos:"v.",cn:"计算；预测",phonetic:"/ˈkælkjəˌleɪt/"},
+  {en:"capture",pos:"v./n.",cn:"捕获；占领；吸引",phonetic:"/ˈkæpʧər/"},
+  {en:"habitat",pos:"n.",cn:"栖息地",phonetic:"/ˈhæbəˌtæt/"},
+  {en:"employ",pos:"v./n.",cn:"使用；雇用",phonetic:"/ɪmˈplɔɪ/"},
+  {en:"contribute",pos:"v.",cn:"贡献；捐献；促成",phonetic:"/kənˈtrɪbjut/"},
+  {en:"exploitation",pos:"n.",cn:"开发；剥削；利用",phonetic:"/ˌɛkˌsplɔɪˈteɪʃən/"},
+  {en:"shoreline",pos:"n.",cn:"海岸线",phonetic:"/ˈʃɔˌrlaɪn/"},
+  {en:"reservoir",pos:"n.",cn:"水库；储藏",phonetic:"/ˈrɛzəvˌwɑr/"},
+  {en:"vegetation",pos:"n.",cn:"植被；植物",phonetic:"/ˌvɛʤəˈteɪʃən/"},
+  {en:"reuse",pos:"v./n.",cn:"重复使用",phonetic:"/riˈjuz/"},
+  {en:"worthwhile",pos:"adj.",cn:"值得做的",phonetic:"/ˈwərθˈwaɪl/"},
+  {en:"meaningful",pos:"adj.",cn:"有意义的",phonetic:"/ˈminɪŋfəl/"},
+  {en:"destructive",pos:"adj.",cn:"破坏性的",phonetic:"/dɪˈstrəktɪv/"},
+  {en:"conversion",pos:"n.",cn:"转变；改变信仰",phonetic:"/kənˈvərʒən/"},
+  {en:"foul",pos:"adj./v./n.",cn:"犯规的；恶臭的；犯规",phonetic:"/faʊl/"},
+  {en:"legislation",pos:"n.",cn:"立法；法规",phonetic:"/ˌlɛʤəsˈleɪʃən/"},
+  {en:"windmill",pos:"n.",cn:"风车",phonetic:"/ˈwɪndˌmɪl/"},
+  {en:"disposal",pos:"n.",cn:"处理；清除",phonetic:"/dɪˈspoʊzəl/"},
+  {en:"conserve",pos:"v.",cn:"保护；节约；保存",phonetic:"/kənˈsərv/"},
+  {en:"combat",pos:"n./v.",cn:"战斗；与…斗争",phonetic:"/ˈkɑmbæt/"},
+],
+Day9: [
+  {en:"stake",pos:"n./v.",cn:"利害关系；桩；赌注",phonetic:"/steɪk/"},
+  {en:"pump",pos:"n./v.",cn:"泵；抽水；打气",phonetic:"/pəmp/"},
+  {en:"restoration",pos:"n.",cn:"修复；恢复；归还",phonetic:"/ˌrɛstərˈeɪʃən/"},
+  {en:"expand",pos:"v.",cn:"扩大；扩展；膨胀",phonetic:"/ɪkˈspænd/"},
+  {en:"previous",pos:"adj.",cn:"先前的；以前的",phonetic:"/ˈpriviəs/"},
+  {en:"sharp",pos:"adj./n.",cn:"锋利的；急剧的；清晰的",phonetic:"/ʃɑrp/"},
+  {en:"detect",pos:"v.",cn:"检测；发现；探测",phonetic:"/dɪˈtɛkt/"},
+  {en:"illusion",pos:"n.",cn:"幻觉；错觉",phonetic:"/ˌɪˈluʒən/"},
+  {en:"promising",pos:"adj.",cn:"有前途的；大有可为的",phonetic:"/ˈprɑməsɪŋ/"},
+  {en:"apply",pos:"v.",cn:"应用；涂；申请",phonetic:"/əˈplaɪ/"},
+  {en:"arrival",pos:"n.",cn:"到达；引进",phonetic:"/ərˈaɪvəl/"},
+  {en:"incentive",pos:"n.",cn:"激励；刺激",phonetic:"/ˌɪnˈsɛnɪv/"},
+  {en:"ensure",pos:"v.",cn:"确保；保证",phonetic:"/ɪnˈʃʊr/"},
+  {en:"limitation",pos:"n.",cn:"限制；局限",phonetic:"/ˌlɪmɪˈteɪʃən/"},
+  {en:"innovation",pos:"n.",cn:"创新；革新",phonetic:"/ˌɪnəˈveɪʃən/"},
+  {en:"transition",pos:"n.",cn:"过渡；转变",phonetic:"/trænˈzɪʃən/"},
+  {en:"conduct",pos:"v./n.",cn:"进行；行为；传导",phonetic:"/ˈkɑndəkt/"},
+  {en:"raise",pos:"v./n.",cn:"提出；举起；养育；增加",phonetic:"/reɪz/"},
+  {en:"efficient",pos:"adj.",cn:"高效的",phonetic:"/ɪˈfɪʃənt/"},
+  {en:"complicated",pos:"adj.",cn:"复杂的",phonetic:"/ˈkɑmpləˌkeɪtəd/"},
+  {en:"consist",pos:"v.",cn:"由…组成；存在于",phonetic:"/kənˈsɪst/"},
+  {en:"stick",pos:"v./n.",cn:"坚持；粘贴；棍棒",phonetic:"/stɪk/"},
+  {en:"brochure",pos:"n.",cn:"小册子",phonetic:"/broʊˈʃʊr/"},
+  {en:"store",pos:"n./v.",cn:"商店；储存",phonetic:"/stɔr/"},
+  {en:"destination",pos:"n.",cn:"目的地；终点",phonetic:"/ˌdɛstɪˈneɪʃən/"},
+  {en:"means",pos:"n.",cn:"方法；财富",phonetic:"/minz/"},
+  {en:"stimulate",pos:"v.",cn:"刺激；激发",phonetic:"/ˈstɪmjəˌleɪt/"},
+  {en:"bound",pos:"adj./v./n.",cn:"前往…的；密切相关的；跳跃",phonetic:"/baʊnd/"},
+  {en:"aircraft",pos:"n.",cn:"飞机；航空器",phonetic:"/ˈɛrˌkræft/"},
+  {en:"load",pos:"n./v.",cn:"装载物；负荷；装载",phonetic:"/loʊd/"},
+  {en:"ridiculous",pos:"adj.",cn:"荒谬的，可笑的",phonetic:"/rɪˈdɪkjələs/"},
+  {en:"possess",pos:"v.",cn:"拥有；支配",phonetic:"/pəˈzɛs/"},
+  {en:"reinforce",pos:"v.",cn:"加强；加固；增援",phonetic:"/ˌriɪnˈfɔrs/"},
+  {en:"parallel",pos:"adj./n./v.",cn:"平行的；类似的；平行线",phonetic:"/ˈpɛrəˌlɛl/"},
+  {en:"foreground",pos:"n./v.",cn:"前景；最突出的位置",phonetic:"/ˈfɔrˌgraʊnd/"},
+  {en:"mass",pos:"n./adj./v.",cn:"大量的；群众；质量",phonetic:"/mæs/"},
+  {en:"lane",pos:"n.",cn:"航道；小路；车道",phonetic:"/leɪn/"},
+  {en:"row",pos:"n./v.",cn:"划船；排；争吵",phonetic:"/roʊ/"},
+  {en:"directly",pos:"adv.",cn:"直接地；立即",phonetic:"/dɪˈrɛkli/"},
+  {en:"pipe",pos:"n./v.",cn:"管道；烟斗；用管道输送",phonetic:"/paɪp/"},
+  {en:"visual",pos:"adj.",cn:"视觉的；可视的",phonetic:"/ˈvɪʒəwəl/"},
+  {en:"gift",pos:"n./v.",cn:"天赋；礼物；赋予",phonetic:"/gɪft/"},
+  {en:"astonishing",pos:"adj.",cn:"令人惊讶的",phonetic:"/əˈstɑnɪʃɪŋ/"},
+  {en:"collapse",pos:"v./n.",cn:"崩溃；倒塌；暴跌",phonetic:"/kəˈlæps/"},
+  {en:"construct",pos:"v.",cn:"建造；构建",phonetic:"/ˈkɑnstrəkt/"},
+  {en:"extensive",pos:"adj.",cn:"广阔的；广泛的",phonetic:"/ɪkˈstɛnsɪv/"},
+  {en:"tomb",pos:"n.",cn:"坟墓",phonetic:"/tum/"},
+  {en:"evident",pos:"adj.",cn:"明显的；清楚的",phonetic:"/ˈɛvədənt/"},
+  {en:"procedure",pos:"n.",cn:"程序；步骤",phonetic:"/prəˈsiʤər/"},
+  {en:"stable",pos:"adj./n.",cn:"稳定的；马厩",phonetic:"/ˈsteɪbəl/"},
+],
+Day10: [
+  {en:"principle",pos:"n.",cn:"原则；原理",phonetic:"/ˈprɪnsəpəl/"},
+  {en:"basement",pos:"n.",cn:"地下室",phonetic:"/ˈbeɪsmənt/"},
+  {en:"version",pos:"n.",cn:"版本；说法",phonetic:"/ˈvərʒən/"},
+  {en:"perform",pos:"v.",cn:"执行；表演；表现",phonetic:"/pərˈfɔrm/"},
+  {en:"define",pos:"v.",cn:"定义；界定",phonetic:"/dɪˈfaɪn/"},
+  {en:"determine",pos:"v.",cn:"决定；确定",phonetic:"/dɪˈtərmən/"},
+  {en:"stare",pos:"v.",cn:"盯着看；凝视",phonetic:"/stɛr/"},
+  {en:"retain",pos:"v.",cn:"保留；保持",phonetic:"/rɪˈteɪn/"},
+  {en:"urge",pos:"n.",cn:"敦促；强烈的欲望",phonetic:"/ərʤ/"},
+  {en:"resist",pos:"n.",cn:"抵制；反抗；不受…影响",phonetic:"/rɪˈzɪst/"},
+  {en:"proceed",pos:"adj./v.",cn:"继续；进行",phonetic:"/pərˈsid/"},
+  {en:"ultimate",pos:"v./adj.",cn:"最终的；根本的",phonetic:"/ˈəltəmət/"},
+  {en:"uncertainty",pos:"n.",cn:"不确定性",phonetic:"/ənˈsərtənti/"},
+  {en:"valid",pos:"n.",cn:"有效的；合理的",phonetic:"/ˈvælɪd/"},
+  {en:"perspective",pos:"n.",cn:"视角；观点；透视",phonetic:"/pərˈspɛktɪv/"},
+  {en:"clarify",pos:"v.",cn:"澄清；阐明",phonetic:"/ˈklɛrəˌfaɪ/"},
+  {en:"conscious",pos:"adj.",cn:"有意识的；清醒的",phonetic:"/ˈkɑnʃəs/"},
+  {en:"principal",pos:"adj.",cn:"主要的；校长；本金",phonetic:"/ˈprɪnsəpəl/"},
+  {en:"infer",pos:"n.",cn:"推断；推论",phonetic:"/ˌɪnˈfər/"},
+  {en:"outcome",pos:"n.",cn:"结果；成果",phonetic:"/ˈaʊtˌkəm/"},
+  {en:"judgment",pos:"n.",cn:"判断；审判",phonetic:"/ˈʤəʤmənt/"},
+  {en:"thorough",pos:"n.",cn:"全面的；彻底的",phonetic:"/θəroʊ/"},
+  {en:"deceive",pos:"adj.",cn:"欺骗",phonetic:"/dɪˈsiv/"},
+  {en:"trait",pos:"n.",cn:"特征，特点",phonetic:"/treɪt/"},
+  {en:"necessity",pos:"n.",cn:"必要性；必需品",phonetic:"/nəˈsɛsɪti/"},
+  {en:"infant",pos:"n.",cn:"婴儿；初期的",phonetic:"/ˈɪnfənt/"},
+  {en:"overlook",pos:"n.",cn:"忽视；俯视",phonetic:"/ˈoʊvərˌlʊk/"},
+  {en:"explicit",pos:"n.",cn:"明确的；直言的",phonetic:"/ɪkˈsplɪsət/"},
+  {en:"doubtful",pos:"adj.",cn:"怀疑的；不确定的",phonetic:"/ˈdaʊtfəl/"},
+  {en:"conviction",pos:"n.",cn:"坚定的信念；定罪",phonetic:"/kənˈvɪkʃən/"},
+  {en:"credible",pos:"adj.",cn:"可信的",phonetic:"/ˈkrɛdəbəl/"},
+  {en:"distinction",pos:"n.",cn:"区别；荣誉；卓越",phonetic:"/dɪˈstɪŋkʃən/"},
+  {en:"suck",pos:"n.",cn:"吸；吮吸",phonetic:"/sək/"},
+  {en:"practitioner",pos:"n.",cn:"从业者；执业者",phonetic:"/prækˈtɪʃənər/"},
+  {en:"distress",pos:"n.",cn:"痛苦；窘迫",phonetic:"/dɪˈstrɛs/"},
+  {en:"clumsy",pos:"n.",cn:"笨拙的",phonetic:"/ˈkləmzi/"},
+  {en:"accomplishment",pos:"n.",cn:"成就；完成",phonetic:"/əˈkɑmplɪʃmənt/"},
+  {en:"confront",pos:"n.",cn:"面对；对抗",phonetic:"/kənˈfrənt/"},
+  {en:"attribute",pos:"n.",cn:"属性；归因于",phonetic:"/əˈtrɪˌbjut/"},
+  {en:"deed",pos:"n.",cn:"行为；契约",phonetic:"/did/"},
+  {en:"rational",pos:"adj.",cn:"理性的；合理的",phonetic:"/ˈræʃənəl/"},
+  {en:"inherent",pos:"n.",cn:"固有的；内在的",phonetic:"/ˌɪnˈhɛrənt/"},
+  {en:"steel",pos:"n.",cn:"钢铁；使坚强",phonetic:"/stil/"},
+  {en:"cast",pos:"n.",cn:"铸造；投掷；分配角色；演员阵容",phonetic:"/kæst/"},
+  {en:"concrete",pos:"n.",cn:"具体的；混凝土",phonetic:"/ˈkɑnkrit/"},
+  {en:"jar",pos:"n.",cn:"罐子；震动",phonetic:"/ʤɑr/"},
+  {en:"silk",pos:"n.",cn:"丝绸",phonetic:"/sɪlk/"},
+  {en:"impact",pos:"n.",cn:"影响；冲击",phonetic:"/ˌɪmˈpækt/"},
+  {en:"analyze",pos:"n.",cn:"分析；解析",phonetic:"/ˈænəˌlaɪz/"},
+  {en:"contrast",pos:"n.",cn:"对比；对照",phonetic:"/ˈkɑntræst/"},
+],
+Day11: [
+  {en:"rehearsal",pos:"adj.",cn:"排练；预演",phonetic:"/rɪˈhərsəl/"},
+  {en:"pile",pos:"n.",cn:"堆；大量；堆积",phonetic:"/paɪl/"},
+  {en:"comic",pos:"adj.",cn:"喜剧的；滑稽的",phonetic:"/ˈkɑmɪk/"},
+  {en:"depart",pos:"n.",cn:"偏离；离开",phonetic:"/dɪˈpɑrt/"},
+  {en:"council",pos:"n.",cn:"委员会；理事会",phonetic:"/ˈkaʊnsəl/"},
+  {en:"outstanding",pos:"v./n.",cn:"杰出的；未解决的",phonetic:"/ˌaʊtˈstændɪŋ/"},
+  {en:"deliberate",pos:"v./adj.",cn:"故意的；深思熟虑的；审议",phonetic:"/dɪˈlɪbərˌeɪt/"},
+  {en:"encounter",pos:"n.",cn:"遭遇；邂逅",phonetic:"/ɪnˈkaʊnər/"},
+  {en:"manufacture",pos:"n.",cn:"制造；生产",phonetic:"/ˌmænjəˈfækʧər/"},
+  {en:"compose",pos:"n.",cn:"作曲；组成；使平静",phonetic:"/kəmˈpoʊz/"},
+  {en:"abstract",pos:"n.",cn:"抽象的；摘要；提取",phonetic:"/ˈæbˌstrækt/"},
+  {en:"tough",pos:"n.",cn:"艰难的；坚韧的；强硬的",phonetic:"/təf/"},
+  {en:"distract",pos:"n.",cn:"使分心，分散注意力",phonetic:"/dɪˈstrækt/"},
+  {en:"fame",pos:"n.",cn:"名声，声誉",phonetic:"/feɪm/"},
+  {en:"project",pos:"n.",cn:"项目；计划；投射",phonetic:"/ˈprɑʤɛkt/"},
+  {en:"acknowledge",pos:"n.",cn:"承认；确认；感谢",phonetic:"/ækˈnɑlɪʤ/"},
+  {en:"impose",pos:"n.",cn:"强加；征收；施加",phonetic:"/ˌɪmˈpoʊz/"},
+  {en:"audio",pos:"n.",cn:"音频的；声音的",phonetic:"/ˈɑdiˌoʊ/"},
+  {en:"rehearse",pos:"n.",cn:"排练；预演",phonetic:"/riˈhərs/"},
+  {en:"fragment",pos:"n.",cn:"碎片；片段",phonetic:"/ˈfrægmənt/"},
+  {en:"conventional",pos:"adj.",cn:"传统的；常规的",phonetic:"/kənˈvɛnʃənəl/"},
+  {en:"propose",pos:"n.",cn:"提出；建议；打算；求婚",phonetic:"/prəˈpoʊz/"},
+  {en:"bond",pos:"n.",cn:"纽带；联系；债券",phonetic:"/bɑnd/"},
+  {en:"remarkable",pos:"adj.",cn:"非凡的；显著的",phonetic:"/rɪˈmɑrkəbəl/"},
+  {en:"sense",pos:"n.",cn:"感觉；意义；意识到",phonetic:"/sɛns/"},
+  {en:"apron",pos:"n.",cn:"围裙；停机坪",phonetic:"/ˈeɪprən/"},
+  {en:"attempt",pos:"n.",cn:"尝试；企图",phonetic:"/əˈtɛmpt/"},
+  {en:"defend",pos:"n.",cn:"为…辩护；保卫",phonetic:"/dɪˈfɛnd/"},
+  {en:"appropriate",pos:"v./adj.",cn:"适当的；拨款",phonetic:"/əˈproʊpriˌeɪt/"},
+  {en:"legend",pos:"n.",cn:"传说；传奇人物",phonetic:"/ˈlɛʤənd/"},
+  {en:"edit",pos:"n.",cn:"编辑；剪辑",phonetic:"/ˈɛdət/"},
+  {en:"weird",pos:"n.",cn:"奇怪的，怪异的",phonetic:"/wɪrd/"},
+  {en:"consideration",pos:"n.",cn:"考虑；顾及",phonetic:"/kənˌsɪdərˈeɪʃən/"},
+  {en:"stress",pos:"n.",cn:"压力；强调；重音",phonetic:"/strɛs/"},
+  {en:"reputation",pos:"n.",cn:"名声；声誉",phonetic:"/ˌrɛpjəˈteɪʃən/"},
+  {en:"subjective",pos:"adj.",cn:"主观的",phonetic:"/səˈbʤɛktɪv/"},
+  {en:"incorporate",pos:"v./adj.",cn:"合并；纳入；包含",phonetic:"/ˌɪnˈkɔrpərˌeɪt/"},
+  {en:"linguistic",pos:"adj.",cn:"语言的；语言学的",phonetic:"/lɪŋgˈwɪstɪk/"},
+  {en:"core",pos:"n.",cn:"核心；要点；果核",phonetic:"/kɔr/"},
+  {en:"realistic",pos:"adj.",cn:"现实的；明智的",phonetic:"/ˌriəˈlɪstɪk/"},
+  {en:"notion",pos:"n.",cn:"概念；看法",phonetic:"/ˈnoʊʃən/"},
+  {en:"appreciation",pos:"n.",cn:"欣赏；感谢",phonetic:"/əˌpriʃiˈeɪʃən/"},
+  {en:"divorce",pos:"n.",cn:"脱离；离婚",phonetic:"/dɪˈvɔrs/"},
+  {en:"elite",pos:"n.",cn:"精英；精英的",phonetic:"/ɪˈlit/"},
+  {en:"hint",pos:"n.",cn:"暗示；提示",phonetic:"/hɪnt/"},
+  {en:"verbal",pos:"adj.",cn:"口头的；语言的",phonetic:"/ˈvərbəl/"},
+  {en:"recount",pos:"n.",cn:"讲述；重新计数",phonetic:"/ˌriˈkaʊnt/"},
+  {en:"irony",pos:"n.",cn:"讽刺；反语",phonetic:"/ˈaɪrəni/"},
+  {en:"occurrence",pos:"n.",cn:"事件；发生",phonetic:"/əˈkərəns/"},
+  {en:"tight",pos:"n.",cn:"牢固的；紧身的；严格的",phonetic:"/taɪt/"},
+],
+Day12: [
+  {en:"tend",pos:"n.",cn:"倾向于；照管",phonetic:"/tɛnd/"},
+  {en:"push",pos:"n.",cn:"推动；推；鼓励",phonetic:"/pʊʃ/"},
+  {en:"primary",pos:"n.",cn:"主要的；初级的；基本的",phonetic:"/ˈpraɪˌmɛri/"},
+  {en:"favor",pos:"n.",cn:"偏爱；偏袒；有助于",phonetic:"/ˈfeɪvər/"},
+  {en:"undertake",pos:"n.",cn:"承担；从事；承诺",phonetic:"/ˈəndərˌteɪk/"},
+  {en:"incident",pos:"n.",cn:"事件；事故",phonetic:"/ˈɪnsədənt/"},
+  {en:"excessive",pos:"adj.",cn:"过度的，过多的",phonetic:"/ɪkˈsɛsɪv/"},
+  {en:"cue",pos:"n.",cn:"暗示；提示",phonetic:"/kju/"},
+  {en:"ladder",pos:"n.",cn:"阶梯；梯子",phonetic:"/ˈlædər/"},
+  {en:"clue",pos:"n.",cn:"线索，提示",phonetic:"/klu/"},
+  {en:"survive",pos:"adj.",cn:"幸存；生存；活下来",phonetic:"/sərˈvaɪv/"},
+  {en:"imperative",pos:"adj.",cn:"急需处理的；命令的",phonetic:"/ˌɪmˈpɛrətɪv/"},
+  {en:"ingredient",pos:"n.",cn:"原料，成分",phonetic:"/ˌɪnˈgridiənt/"},
+  {en:"overcome",pos:"n.",cn:"克服，战胜",phonetic:"/ˈoʊvərˌkəm/"},
+  {en:"wisdom",pos:"n.",cn:"智慧；学问",phonetic:"/ˈwɪzdəm/"},
+  {en:"entire",pos:"n.",cn:"全部的，整个的",phonetic:"/ɪnˈtaɪər/"},
+  {en:"identical",pos:"adj.",cn:"完全相同的",phonetic:"/aɪˈdɛntɪkəl/"},
+  {en:"internal",pos:"adj.",cn:"内部的；国内的",phonetic:"/ˌɪnˈtərnəl/"},
+  {en:"proof",pos:"n.",cn:"证明；防…的",phonetic:"/pruf/"},
+  {en:"occupy",pos:"n.",cn:"占据；占用；忙于",phonetic:"/ˈɑkjəˌpaɪ/"},
+  {en:"mysterious",pos:"adj.",cn:"神秘的",phonetic:"/mɪˈstɪriəs/"},
+  {en:"derive",pos:"adj.",cn:"源自；推导；获得",phonetic:"/dəraɪv/"},
+  {en:"dismiss",pos:"n.",cn:"不予考虑；解雇；驳回",phonetic:"/dɪsˈmɪs/"},
+  {en:"bacteria",pos:"n.",cn:"细菌",phonetic:"/bækˈtɪriə/"},
+  {en:"compound",pos:"n.",cn:"化合物；复合的；加剧",phonetic:"/ˈkɑmpaʊnd/"},
+  {en:"trap",pos:"n.",cn:"诱捕；陷阱；困境",phonetic:"/træp/"},
+  {en:"obtain",pos:"n.",cn:"获得；得到",phonetic:"/əbˈteɪn/"},
+  {en:"reef",pos:"n.",cn:"礁",phonetic:"/rif/"},
+  {en:"evolution",pos:"n.",cn:"进化；演变",phonetic:"/ˌɛvəˈluʃən/"},
+  {en:"fossil",pos:"n.",cn:"化石；守旧的",phonetic:"/ˈfɑsəl/"},
+  {en:"molecule",pos:"n.",cn:"分子",phonetic:"/ˈmɑləˌkjul/"},
+  {en:"solution",pos:"n.",cn:"解决方案；溶液",phonetic:"/səˈluʃən/"},
+  {en:"compass",pos:"n.",cn:"指南针；圆规；范围",phonetic:"/ˈkəmpəs/"},
+  {en:"estimate",pos:"v./adj.",cn:"估计；估算",phonetic:"/ˈɛstəˌmeɪt/"},
+  {en:"extinct",pos:"n.",cn:"已灭绝的；不再活跃的",phonetic:"/ɪkˈstɪŋkt/"},
+  {en:"inherit",pos:"n.",cn:"遗传；继承",phonetic:"/ˌɪnˈhɛrət/"},
+  {en:"mammal",pos:"n.",cn:"哺乳动物",phonetic:"/ˈmæməl/"},
+  {en:"transmit",pos:"n.",cn:"传输；传播；传达",phonetic:"/trænzˈmɪt/"},
+  {en:"conservation",pos:"n.",cn:"保护；保存",phonetic:"/ˌkɑnsərˈveɪʃən/"},
+  {en:"convey",pos:"n.",cn:"传达；运送；表达",phonetic:"/kənˈveɪ/"},
+  {en:"strain",pos:"n.",cn:"品系；压力；使不堪承受",phonetic:"/streɪn/"},
+  {en:"isolation",pos:"n.",cn:"隔离；孤立",phonetic:"/ˌaɪsəˈleɪʃən/"},
+  {en:"sack",pos:"n.",cn:"袋子；解雇",phonetic:"/sæk/"},
+  {en:"disturbance",pos:"n.",cn:"干扰；骚动；紊乱",phonetic:"/dɪˈstərbəns/"},
+  {en:"dispute",pos:"n.",cn:"争论；纠纷",phonetic:"/dɪˈspjut/"},
+  {en:"specimen",pos:"n.",cn:"标本；样本",phonetic:"/ˈspɛsəmən/"},
+  {en:"reproduction",pos:"n.",cn:"繁殖；复制；再现",phonetic:"/ˌriprəˈdəkʃən/"},
+  {en:"evolutionary",pos:"n.",cn:"进化的，演变的",phonetic:"/ˌɛvəˈluʃəˌnɛri/"},
+  {en:"synthesis",pos:"n.",cn:"综合；合成",phonetic:"/ˈsɪnθəsəs/"},
+  {en:"harsh",pos:"n.",cn:"严酷的；粗糙的；刺耳的",phonetic:"/hɑrʃ/"},
+],
+Day13: [
+  {en:"succession",pos:"n.",cn:"继承；连续",phonetic:"/səkˈsɛʃən/"},
+  {en:"intimate",pos:"v./adj.",cn:"亲密的；私人的；透露",phonetic:"/ˈɪnɪmət/"},
+  {en:"resistance",pos:"n.",cn:"抵抗；阻力；耐药性",phonetic:"/rɪˈzɪstəns/"},
+  {en:"uncover",pos:"n.",cn:"揭开，揭露",phonetic:"/ənˈkəvər/"},
+  {en:"breakthrough",pos:"n.",cn:"突破，重大进展",phonetic:"/ˈbreɪkθˌru/"},
+  {en:"inconclusive",pos:"adj.",cn:"非决定性的，不确定的",phonetic:"/ˌɪnkənˈklusɪv/"},
+  {en:"climax",pos:"n.",cn:"顶点；高潮",phonetic:"/ˈklaɪˌmæks/"},
+  {en:"avenue",pos:"n.",cn:"途径；大街",phonetic:"/ˈævəˌnu/"},
+  {en:"biodiversity",pos:"n.",cn:"生物多样性",phonetic:"/ˌbaɪoʊdaɪˈvərsəti/"},
+  {en:"thrive",pos:"adj.",cn:"兴旺，繁荣",phonetic:"/θraɪv/"},
+  {en:"pop",pos:"n.",cn:"突然出现；流行音乐；砰地",phonetic:"/pɑp/"},
+  {en:"breed",pos:"adj./v.",cn:"繁殖；培育；引起；品种",phonetic:"/brid/"},
+  {en:"deficiency",pos:"n.",cn:"缺乏；缺点",phonetic:"/dɪˈfɪʃənsi/"},
+  {en:"migration",pos:"n.",cn:"迁移；迁徙；移民",phonetic:"/maɪˈgreɪʃən/"},
+  {en:"notorious",pos:"adj.",cn:"臭名昭著的",phonetic:"/noʊˈtɔriəs/"},
+  {en:"prey",pos:"n./v.",cn:"猎物；捕食；折磨",phonetic:"/preɪ/"},
+  {en:"remains",pos:"n.",cn:"遗骸；残留物；遗迹",phonetic:"/rɪˈmeɪnz/"},
+  {en:"intriguing",pos:"v./n.",cn:"引人入胜的，有趣的",phonetic:"/ˌɪnˈtrigɪŋ/"},
+  {en:"amphibian",pos:"n.",cn:"两栖动物",phonetic:"/æmˈfɪbiən/"},
+  {en:"meadow",pos:"n.",cn:"草地，牧场",phonetic:"/ˈmɛˌdoʊ/"},
+  {en:"cactus",pos:"n.",cn:"仙人掌",phonetic:"/ˈkæktəs/"},
+  {en:"mine",pos:"n.",cn:"开矿；矿；地雷；我的",phonetic:"/maɪn/"},
+  {en:"Arctic",pos:"adj.",cn:"北极；北极的",phonetic:"/ˈɑrtɪk/"},
+  {en:"sandy",pos:"n.",cn:"含沙的；沙褐色的",phonetic:"/ˈsændi/"},
+  {en:"term",pos:"n.",cn:"术语；学期；期限；条款；称为",phonetic:"/tərm/"},
+  {en:"frequent",pos:"n.",cn:"频繁的；经常去",phonetic:"/ˈfrikˌwɛnt/"},
+  {en:"depth",pos:"n.",cn:"深度",phonetic:"/dɛpθ/"},
+  {en:"stretch",pos:"n.",cn:"伸展；延伸；一段",phonetic:"/strɛʧ/"},
+  {en:"logical",pos:"adj.",cn:"合乎逻辑的",phonetic:"/ˈlɑʤɪkəl/"},
+  {en:"rival",pos:"adj.",cn:"对手；竞争；匹敌",phonetic:"/ˈraɪvəl/"},
+  {en:"curved",pos:"adj./v.",cn:"弧形的，弯曲的",phonetic:"/kərvd/"},
+  {en:"isolate",pos:"v./adj.",cn:"孤立；隔离；分离",phonetic:"/ˈaɪsəˌleɪt/"},
+  {en:"melt",pos:"n.",cn:"融化，熔化",phonetic:"/mɛlt/"},
+  {en:"hypothesis",pos:"n.",cn:"假设；假说",phonetic:"/haɪˈpɑθəsəs/"},
+  {en:"destruction",pos:"n.",cn:"破坏；毁灭",phonetic:"/dɪˈstrəkʃən/"},
+  {en:"assume",pos:"n.",cn:"假设；承担；呈现",phonetic:"/əˈsum/"},
+  {en:"crack",pos:"n.",cn:"裂缝；爆裂",phonetic:"/kræk/"},
+  {en:"zone",pos:"n.",cn:"区域；地带",phonetic:"/zoʊn/"},
+  {en:"current",pos:"n.",cn:"当前的；水流；电流",phonetic:"/ˈkɑrənt/"},
+  {en:"characteristic",pos:"adj.",cn:"独特的；特征",phonetic:"/ˌkɛrɪktərˈɪstɪk/"},
+  {en:"corridor",pos:"n.",cn:"走廊，通道",phonetic:"/ˈkɔrɪdər/"},
+  {en:"mineral",pos:"adj.",cn:"矿物，矿物质",phonetic:"/ˈmɪnərəl/"},
+  {en:"indication",pos:"n.",cn:"指示；迹象；适应症",phonetic:"/ˌɪndəˈkeɪʃən/"},
+  {en:"geology",pos:"n.",cn:"地质学",phonetic:"/ʤiˈɑləʤi/"},
+  {en:"unstable",pos:"adj.",cn:"不稳固的，易变的",phonetic:"/ənˈsteɪbəl/"},
+  {en:"tail",pos:"n.",cn:"尾巴；跟踪",phonetic:"/teɪl/"},
+  {en:"bear",pos:"n.",cn:"带有；支撑；忍受；熊",phonetic:"/bɛr/"},
+  {en:"map",pos:"n.",cn:"绘制地图；地图",phonetic:"/mæp/"},
+  {en:"asteroid",pos:"n.",cn:"小行星",phonetic:"/ˈæstərˌɔɪd/"},
+  {en:"inner",pos:"n.",cn:"内部的，内在的",phonetic:"/ˈɪnər/"},
+],
+Day14: [
+  {en:"atom",pos:"n.",cn:"原子",phonetic:"/ˈætəm/"},
+  {en:"naked",pos:"adj./v.",cn:"裸露的，赤裸的",phonetic:"/ˈneɪkəd/"},
+  {en:"distribute",pos:"n.",cn:"分配；分发；分布",phonetic:"/dɪˈstrɪbjut/"},
+  {en:"tear",pos:"n.",cn:"撕裂；泪水",phonetic:"/tɪr/"},
+  {en:"classify",pos:"v.",cn:"分类，归类",phonetic:"/ˈklæsəˌfaɪ/"},
+  {en:"brief",pos:"n.",cn:"简短的；摘要；指示",phonetic:"/brif/"},
+  {en:"outer",pos:"n.",cn:"外面的，外部的",phonetic:"/ˈaʊtər/"},
+  {en:"radiation",pos:"n.",cn:"辐射；放射",phonetic:"/ˌreɪdiˈeɪʃən/"},
+  {en:"preliminary",pos:"n.",cn:"初步的；预备的",phonetic:"/prɪˈlɪməˌnɛri/"},
+  {en:"horizon",pos:"n.",cn:"地平线；眼界，视野",phonetic:"/hərˈaɪzən/"},
+  {en:"tuition",pos:"n.",cn:"学费；教导",phonetic:"/tjuˈɪʃən/"},
+  {en:"withdrawal",pos:"adj.",cn:"撤退；提款",phonetic:"/wɪθˈdrɔəl/"},
+  {en:"justification",pos:"n.",cn:"正当理由；辩护",phonetic:"/ˌʤəstəfəˈkeɪʃən/"},
+  {en:"unavoidable",pos:"adj.",cn:"不可避免的",phonetic:"/ˌənəˈvɔɪdəbəl/"},
+  {en:"defect",pos:"n.",cn:"缺陷；背叛",phonetic:"/ˈdifɛkt/"},
+  {en:"attendance",pos:"n.",cn:"出勤，出席",phonetic:"/əˈtɛndəns/"},
+  {en:"insufficient",pos:"n.",cn:"不足的",phonetic:"/ˌɪnsəˈfɪʃənt/"},
+  {en:"oral",pos:"n.",cn:"口头的；口腔的",phonetic:"/ˈɔrəl/"},
+  {en:"bare",pos:"n.",cn:"光秃的；最基本的；露出",phonetic:"/bɛr/"},
+  {en:"nominate",pos:"v./adj.",cn:"提名；任命",phonetic:"/ˈnɑməˌneɪt/"},
+  {en:"catalog",pos:"n.",cn:"目录；编制目录",phonetic:"/ˈkætəlɔg/"},
+  {en:"prospective",pos:"adj.",cn:"潜在的；即将发生的",phonetic:"/prəˈspɛktɪv/"},
+  {en:"undergraduate",pos:"v./adj.",cn:"本科生",phonetic:"/ˌəndərˈgræʤəwət/"},
+  {en:"sound",pos:"n.",cn:"可靠的；健全的；声音；听起来",phonetic:"/saʊnd/"},
+  {en:"humanity",pos:"n.",cn:"人类；人性；人文学科",phonetic:"/juˈmænɪti/"},
+  {en:"productive",pos:"adj.",cn:"富有成效的；多产的",phonetic:"/pərˈdəktɪv/"},
+  {en:"trail",pos:"n.",cn:"小径；踪迹；追踪",phonetic:"/treɪl/"},
+  {en:"orientation",pos:"n.",cn:"方向；定位；取向",phonetic:"/ˌɔriɛnˈteɪʃən/"},
+  {en:"enroll",pos:"n.",cn:"登记；招收",phonetic:"/ɪnˈroʊl/"},
+  {en:"authority",pos:"n.",cn:"权威；当局；权力",phonetic:"/əˈθɔrəti/"},
+  {en:"rush",pos:"n.",cn:"匆忙；冲；高峰期",phonetic:"/rəʃ/"},
+  {en:"consistent",pos:"n.",cn:"一致的；始终如一的",phonetic:"/kənˈsɪstənt/"},
+  {en:"relief",pos:"n.",cn:"轻松；缓解；救济",phonetic:"/rɪˈlif/"},
+  {en:"compute",pos:"n.",cn:"计算，估算",phonetic:"/kəmˈpjut/"},
+  {en:"mutual",pos:"adj.",cn:"相互的；共同的",phonetic:"/mˈjuʧuəl/"},
+  {en:"aside",pos:"n.",cn:"除…之外；在旁边；旁白",phonetic:"/əˈsaɪd/"},
+  {en:"mentor",pos:"n.",cn:"导师；指导",phonetic:"/ˈmɛnˌtɔr/"},
+  {en:"curator",pos:"n.",cn:"馆长，管理者",phonetic:"/ˈkjʊrətər/"},
+  {en:"resume",pos:"n.",cn:"简历；重新开始",phonetic:"/ˈrɛzəˌmeɪ/"},
+  {en:"protocol",pos:"n.",cn:"协议；礼仪；规程",phonetic:"/ˈproʊtəˌkɔl/"},
+  {en:"nonetheless",pos:"adj.",cn:"尽管如此",phonetic:"/ˌnənðəˈlɛs/"},
+  {en:"fax",pos:"n.",cn:"传真；传真机",phonetic:"/fæks/"},
+  {en:"compelling",pos:"v./n.",cn:"引人入胜的；令人信服的",phonetic:"/kəmˈpɛlɪŋ/"},
+  {en:"interfere",pos:"n.",cn:"干涉；干扰",phonetic:"/ˌɪnərˈfɪr/"},
+  {en:"stark",pos:"n.",cn:"明显的；简陋的；完全的",phonetic:"/stɑrk/"},
+  {en:"outlet",pos:"n.",cn:"电源插座；发泄渠道；专营店",phonetic:"/ˈaʊˌtlɛt/"},
+  {en:"workload",pos:"n.",cn:"工作量",phonetic:"/ˈwərˌkloʊd/"},
+  {en:"spin",pos:"n.",cn:"纺织；快速旋转",phonetic:"/spɪn/"},
+  {en:"harmony",pos:"n.",cn:"和谐，融洽",phonetic:"/ˈhɑrməni/"},
+  {en:"slot",pos:"n.",cn:"时间段；狭缝；插入",phonetic:"/slɑt/"},
+],
+Day15: [
+  {en:"unify",pos:"v.",cn:"统一，使一致",phonetic:"/ˈjunəˌfaɪ/"},
+  {en:"segment",pos:"n.",cn:"部分；片段；分割",phonetic:"/ˌsɛgˈmɛnt/"},
+  {en:"drain",pos:"n.",cn:"使耗尽；排空；下水道",phonetic:"/dreɪn/"},
+  {en:"foster",pos:"n.",cn:"培养；促进；寄养",phonetic:"/ˈfɑstər/"},
+  {en:"administrator",pos:"n.",cn:"管理人员",phonetic:"/ədˈmɪnɪˌstreɪtər/"},
+  {en:"notify",pos:"v.",cn:"通知，通报",phonetic:"/ˈnoʊtəˌfaɪ/"},
+  {en:"quarter",pos:"n.",cn:"一季；一刻钟；区；四分之一",phonetic:"/kˈwɔrtər/"},
+  {en:"peak",pos:"n.",cn:"高峰的；顶峰；达到顶峰",phonetic:"/pik/"},
+  {en:"dispose",pos:"n.",cn:"处理；处置；安排",phonetic:"/dɪˈspoʊz/"},
+  {en:"seasonal",pos:"adj.",cn:"季节性的",phonetic:"/ˈsizənəl/"},
+  {en:"mask",pos:"n.",cn:"面具；掩饰",phonetic:"/mæsk/"},
+  {en:"moderate",pos:"v./adj.",cn:"适中的；温和的；使缓和",phonetic:"/ˈmɑdərˌeɪt/"},
+  {en:"rear",pos:"n.",cn:"后部；后面的；高耸；饲养",phonetic:"/rɪr/"},
+  {en:"cease",pos:"n.",cn:"停止；终止",phonetic:"/sis/"},
+  {en:"prolong",pos:"n.",cn:"延长",phonetic:"/prəˈlɔŋ/"},
+  {en:"alert",pos:"n.",cn:"警觉的；警告；警报",phonetic:"/əˈlərt/"},
+  {en:"caution",pos:"n.",cn:"谨慎；警告",phonetic:"/ˈkɔʃən/"},
+  {en:"surrender",pos:"n.",cn:"投降；放弃",phonetic:"/sərˈɛndər/"},
+  {en:"exclusive",pos:"adj.",cn:"专用的；独有的；排外的",phonetic:"/ɪkˈsklusɪv/"},
+  {en:"mistaken",pos:"n.",cn:"错误的",phonetic:"/mɪˈsteɪkən/"},
+  {en:"insecure",pos:"n.",cn:"不安全的，不稳定的",phonetic:"/ˈɪnsəkjər/"},
+  {en:"discomfort",pos:"n.",cn:"不舒适，苦恼",phonetic:"/dɪˈskəmfərt/"},
+  {en:"systematic",pos:"adj.",cn:"系统的",phonetic:"/ˌsɪstəˈmætɪk/"},
+  {en:"resistant",pos:"n.",cn:"抵抗的；阻止的",phonetic:"/rɪˈzɪstənt/"},
+  {en:"contradict",pos:"n.",cn:"矛盾；反驳",phonetic:"/ˌkɑntrəˈdɪkt/"},
+  {en:"coordinate",pos:"v./adj.",cn:"协调；坐标",phonetic:"/koʊˈɔrdəˌneɪt/"},
+  {en:"gut",pos:"n.",cn:"肠道；直觉；本能的",phonetic:"/gət/"},
+  {en:"irritable",pos:"adj.",cn:"暴躁的，易怒的",phonetic:"/ˈɪrətəbəl/"},
+  {en:"supportive",pos:"adj.",cn:"支持的，给予帮助的",phonetic:"/səˈpɔrtɪv/"},
+  {en:"sensation",pos:"n.",cn:"感觉；轰动",phonetic:"/sɛnˈseɪʃən/"},
+  {en:"presumably",pos:"adv./adj.",cn:"大概，据推测",phonetic:"/prɪˈzuməbli/"},
+  {en:"tempt",pos:"n.",cn:"诱惑，吸引",phonetic:"/tɛmpt/"},
+  {en:"digest",pos:"n.",cn:"消化；领会；摘要",phonetic:"/ˈdaɪʤɛst/"},
+  {en:"alternate",pos:"v./adj.",cn:"替代的；轮流的；交替",phonetic:"/ˈɔltərˌneɪt/"},
+  {en:"maize",pos:"v.",cn:"玉米",phonetic:"/meɪz/"},
+  {en:"thereafter",pos:"n.",cn:"此后",phonetic:"/ðɛˈræftər/"},
+  {en:"amateur",pos:"n.",cn:"业余的；业余爱好者",phonetic:"/ˈæməˌʧər/"},
+  {en:"accommodate",pos:"v./adj.",cn:"容纳；适应；提供",phonetic:"/əˈkɑməˌdeɪt/"},
+  {en:"mature",pos:"n.",cn:"成熟的；成年",phonetic:"/məˈʧʊr/"},
+  {en:"liberal",pos:"adj.",cn:"自由的；开明的；文科",phonetic:"/ˈlɪˌbərəl/"},
+  {en:"commerce",pos:"n.",cn:"贸易，商业",phonetic:"/ˈkɑmərs/"},
+  {en:"hub",pos:"n.",cn:"中心，核心",phonetic:"/həb/"},
+  {en:"enrich",pos:"n.",cn:"使富有；充实",phonetic:"/ɪnˈrɪʧ/"},
+  {en:"divert",pos:"n.",cn:"使转向，转移",phonetic:"/dɪˈvərt/"},
+  {en:"revival",pos:"adj.",cn:"复兴；复苏",phonetic:"/rɪˈvaɪvəl/"},
+  {en:"beforehand",pos:"n.",cn:"事先，预先",phonetic:"/bɪˈfɔˌrhænd/"},
+  {en:"provision",pos:"n.",cn:"规定；供应；条款",phonetic:"/prəˈvɪʒən/"},
+  {en:"undermine",pos:"n.",cn:"削弱；破坏",phonetic:"/ˈəndərˌmaɪn/"},
+  {en:"cooperate",pos:"v./adj.",cn:"合作；协作",phonetic:"/kˈwɑpərˌeɪt/"},
+  {en:"further",pos:"n.",cn:"促进；更进一步地",phonetic:"/ˈfərðər/"},
+],
+Day16: [
+  {en:"distinctive",pos:"adj.",cn:"独特的，特别的",phonetic:"/dɪˈstɪŋktɪv/"},
+  {en:"unpredictable",pos:"adj.",cn:"不可预测的",phonetic:"/ˌənprɪˈdɪktəbəl/"},
+  {en:"lucrative",pos:"adj.",cn:"有利可图的；赚钱的",phonetic:"/ˈlukrətɪv/"},
+  {en:"reluctant",pos:"n.",cn:"不情愿的；勉强的",phonetic:"/rɪˈləktənt/"},
+  {en:"merchandise",pos:"n.",cn:"商品；推销",phonetic:"/ˈmərʧənˌdaɪz/"},
+  {en:"administrative",pos:"adj.",cn:"行政的，管理的",phonetic:"/ədˈmɪnɪˌstreɪtɪv/"},
+  {en:"authorize",pos:"v.",cn:"授权，批准",phonetic:"/ˈɔθərˌaɪz/"},
+  {en:"intervention",pos:"n.",cn:"干预；介入",phonetic:"/ˌɪntərˈvɛnʃən/"},
+  {en:"tremendous",pos:"adj.",cn:"巨大的，惊人的",phonetic:"/trɪˈmɛndəs/"},
+  {en:"overwhelm",pos:"n.",cn:"使应接不暇；压倒",phonetic:"/ˌoʊvərˈwɛlm/"},
+  {en:"disrupt",pos:"n.",cn:"使中断，扰乱",phonetic:"/dɪsˈrəpt/"},
+  {en:"overhead",pos:"n.",cn:"经费的；头顶上的；营运费",phonetic:"/ˈoʊvərˈhɛd/"},
+  {en:"patron",pos:"n.",cn:"老主顾；赞助人",phonetic:"/ˈpeɪtrən/"},
+  {en:"abundance",pos:"n.",cn:"大量，充裕",phonetic:"/əˈbəndəns/"},
+  {en:"wax",pos:"n.",cn:"蜡；上蜡；(月亮)渐圆",phonetic:"/wæks/"},
+  {en:"disclaimer",pos:"n.",cn:"免责声明",phonetic:"/dɪˈskleɪmər/"},
+  {en:"unregulated",pos:"adj./v.",cn:"未受监管的",phonetic:"/ənˈrɛgjəˌleɪtɪd/"},
+  {en:"protectionist",pos:"n.",cn:"贸易保护主义的",phonetic:"/prəˈtɛkʃənɪst/"},
+  {en:"coarse",pos:"n.",cn:"粗糙的；粗俗的",phonetic:"/kɔrs/"},
+  {en:"discontinue",pos:"n.",cn:"终止，停止",phonetic:"/dɪskənˈtɪnju/"},
+  {en:"animated",pos:"adj./v.",cn:"动画的；栩栩如生的",phonetic:"/ˈænəˌmeɪtɪd/"},
+  {en:"peddler",pos:"n.",cn:"流动小贩",phonetic:"/ˈpɛdlər/"},
+  {en:"handicraft",pos:"n.",cn:"手工艺品",phonetic:"/ˈhændiˌkræft/"},
+  {en:"rigid",pos:"n.",cn:"僵硬的；严格的",phonetic:"/ˈrɪʤɪd/"},
+  {en:"coerce",pos:"n.",cn:"强迫；胁迫",phonetic:"/koʊərs/"},
+  {en:"smelt",pos:"n.",cn:"熔炼，提炼",phonetic:"/smɛlt/"},
+  {en:"necessitate",pos:"v./adj.",cn:"使成为必要；需要",phonetic:"/nəˈsɛsəˌteɪt/"},
+  {en:"biannual",pos:"adj.",cn:"一年两次的",phonetic:"/baɪˈænuəl/"},
+  {en:"caravan",pos:"n.",cn:"旅行队；旅行拖车",phonetic:"/ˈkɛrəˌvæn/"},
+  {en:"craze",pos:"n.",cn:"狂热，风尚",phonetic:"/kreɪz/"},
+  {en:"bundle",pos:"n.",cn:"捆，扎；一捆",phonetic:"/ˈbəndəl/"},
+  {en:"distrust",pos:"n.",cn:"不信任，怀疑",phonetic:"/dɪˈstrəst/"},
+  {en:"rebound",pos:"n.",cn:"弹回；篮板球",phonetic:"/riˈbaʊnd/"},
+  {en:"niche",pos:"n.",cn:"商机；生态位",phonetic:"/nɪʧ/"},
+  {en:"skeptical",pos:"adj.",cn:"怀疑的，多疑的",phonetic:"/ˈskɛptɪkəl/"},
+  {en:"complacency",pos:"n.",cn:"自满；自鸣得意",phonetic:"/kəmˈpleɪsənsi/"},
+  {en:"slant",pos:"n.",cn:"有倾向性地陈述；倾斜",phonetic:"/slænt/"},
+  {en:"launch",pos:"n.",cn:"发起；发射；推出",phonetic:"/lɔnʧ/"},
+  {en:"twist",pos:"n.",cn:"意外进展；转动；歪曲",phonetic:"/twɪst/"},
+  {en:"expire",pos:"n.",cn:"期满；呼气；逝世",phonetic:"/ɪkˈspaɪr/"},
+  {en:"devise",pos:"n.",cn:"设计；发明；想出",phonetic:"/dɪˈvaɪz/"},
+  {en:"malicious",pos:"adj.",cn:"恶意的；恶毒的",phonetic:"/məˈlɪʃəs/"},
+  {en:"hacker",pos:"n.",cn:"黑客",phonetic:"/ˈhækər/"},
+  {en:"manipulate",pos:"v./adj.",cn:"操纵；操控；操作",phonetic:"/məˈnɪpjəˌleɪt/"},
+  {en:"simultaneous",pos:"adj.",cn:"同时的；同步的",phonetic:"/ˌsaɪməlˈteɪniəs/"},
+  {en:"omit",pos:"n.",cn:"省略，忽略",phonetic:"/oʊˈmɪt/"},
+  {en:"overnight",pos:"n.",cn:"一夜之间；夜间的",phonetic:"/ˈoʊvərˈnaɪt/"},
+  {en:"probe",pos:"n.",cn:"探查；探究；探测器",phonetic:"/proʊb/"},
+  {en:"identification",pos:"n.",cn:"识别；认同；身份证明",phonetic:"/aɪˌdɛntəfəˈkeɪʃən/"},
+  {en:"dynamic",pos:"adj.",cn:"动态的；有活力的",phonetic:"/daɪˈnæmɪk/"},
+],
+Day17: [
+  {en:"complexity",pos:"n.",cn:"复杂，复杂性",phonetic:"/kəmˈplɛksɪti/"},
+  {en:"blade",pos:"n.",cn:"桨叶；刀片；草叶",phonetic:"/bleɪd/"},
+  {en:"excess",pos:"n.",cn:"超额的；过度；越轨行为",phonetic:"/ˈɛkˌsɛs/"},
+  {en:"utilize",pos:"v.",cn:"利用；使用",phonetic:"/ˈjutəˌlaɪz/"},
+  {en:"radar",pos:"n.",cn:"雷达",phonetic:"/ˈreɪˌdɑr/"},
+  {en:"downtown",pos:"n.",cn:"市中心；市中心的",phonetic:"/ˈdaʊnˈtaʊn/"},
+  {en:"permit",pos:"n.",cn:"允许；许可证",phonetic:"/ˈpərˌmɪt/"},
+  {en:"display",pos:"n.",cn:"展示；显示",phonetic:"/dɪˈspleɪ/"},
+  {en:"postpone",pos:"n.",cn:"延期，推迟",phonetic:"/poʊstˈpoʊn/"},
+  {en:"discard",pos:"n.",cn:"丢弃，抛弃",phonetic:"/dɪˈskɑrd/"},
+  {en:"blast",pos:"n.",cn:"毁灭；严厉批评；爆炸；一阵",phonetic:"/blæst/"},
+  {en:"mast",pos:"n.",cn:"船桅，桅杆",phonetic:"/mæst/"},
+  {en:"submarine",pos:"n.",cn:"潜艇；海底的",phonetic:"/ˌsəbmərˈin/"},
+  {en:"toll",pos:"n.",cn:"通行费；伤亡人数；敲钟",phonetic:"/toʊl/"},
+  {en:"swing",pos:"v./n.",cn:"短暂拜访；摇摆；改变",phonetic:"/swɪŋ/"},
+  {en:"accelerate",pos:"v./adj.",cn:"加速；促进",phonetic:"/ækˈsɛlərˌeɪt/"},
+  {en:"inspection",pos:"n.",cn:"检查；视察",phonetic:"/ˌɪnˈspɛkʃən/"},
+  {en:"beam",pos:"n.",cn:"梁；光束；笑容；发射",phonetic:"/bim/"},
+  {en:"consistency",pos:"n.",cn:"黏稠度；一致性",phonetic:"/kənˈsɪstənsi/"},
+  {en:"diameter",pos:"n.",cn:"直径",phonetic:"/daɪˈæmətər/"},
+  {en:"substantial",pos:"adj.",cn:"大量的；实质的",phonetic:"/səbˈstænʃəl/"},
+  {en:"differentiate",pos:"v./adj.",cn:"区分；区别",phonetic:"/ˌdɪfərˈɛnʧiˌeɪt/"},
+  {en:"arch",pos:"n.",cn:"拱门；成弓形",phonetic:"/ɑrʧ/"},
+  {en:"dam",pos:"n.",cn:"水坝；筑坝",phonetic:"/dæm/"},
+  {en:"commemorate",pos:"v./adj.",cn:"纪念",phonetic:"/kəˈmɛmərˌeɪt/"},
+  {en:"dome",pos:"n.",cn:"圆屋顶，穹顶",phonetic:"/doʊm/"},
+  {en:"renovate",pos:"v./adj.",cn:"整修，修复",phonetic:"/ˈrɛnəˌveɪt/"},
+  {en:"cement",pos:"n.",cn:"水泥；巩固",phonetic:"/sɪˈmɛnt/"},
+  {en:"vessel",pos:"n.",cn:"容器；船；血管",phonetic:"/ˈvɛsəl/"},
+  {en:"crude",pos:"n.",cn:"粗略的；天然的；原油",phonetic:"/krud/"},
+  {en:"gear",pos:"n.",cn:"齿轮；使适合",phonetic:"/gɪr/"},
+  {en:"thread",pos:"n.",cn:"线；思路；穿过",phonetic:"/θrɛd/"},
+  {en:"complement",pos:"n.",cn:"补充；互补",phonetic:"/ˈkɑmpləmənt/"},
+  {en:"composition",pos:"n.",cn:"成分；作品；创作",phonetic:"/ˌkɑmpəˈzɪʃən/"},
+  {en:"functional",pos:"adj.",cn:"实用的；功能的",phonetic:"/ˈfəŋkʃənəl/"},
+  {en:"bead",pos:"n.",cn:"珠子；小滴",phonetic:"/bid/"},
+  {en:"detached",pos:"adj./v.",cn:"超然的；公正的；分离的",phonetic:"/dɪˈtæʧt/"},
+  {en:"invisible",pos:"adj.",cn:"看不见的",phonetic:"/ˌɪnˈvɪzəbəl/"},
+  {en:"dimension",pos:"n.",cn:"维度；尺寸；方面",phonetic:"/dɪˈmɛnʃən/"},
+  {en:"companion",pos:"n.",cn:"同伴，伙伴",phonetic:"/kəmˈpænjən/"},
+  {en:"neglect",pos:"n.",cn:"忽视；疏忽",phonetic:"/nɪˈglɛkt/"},
+  {en:"diminish",pos:"adj.",cn:"减少；缩小；贬低",phonetic:"/dɪˈmɪnɪʃ/"},
+  {en:"sketch",pos:"n.",cn:"素描；梗概；概述",phonetic:"/skɛʧ/"},
+  {en:"interaction",pos:"n.",cn:"互动；相互作用",phonetic:"/ˌɪnərˈækʃən/"},
+  {en:"ratio",pos:"n.",cn:"比率，比例",phonetic:"/ˈreɪʃiˌoʊ/"},
+  {en:"depict",pos:"n.",cn:"描绘；描述",phonetic:"/dɪˈpɪkt/"},
+  {en:"whereby",pos:"n.",cn:"凭借；通过…方式",phonetic:"/wɛrˈbaɪ/"},
+  {en:"seal",pos:"n.",cn:"印章；海豹；密封；确定",phonetic:"/sil/"},
+  {en:"premier",pos:"n.",cn:"首位的；首相",phonetic:"/prɛˈmɪr/"},
+  {en:"theatrical",pos:"adj.",cn:"戏剧的；夸张的",phonetic:"/θiˈætrɪkəl/"},
+],
+Day18: [
+  {en:"endorse",pos:"n.",cn:"支持；背书；认可",phonetic:"/ɛnˈdɔrs/"},
+  {en:"contend",pos:"n.",cn:"主张；竞争",phonetic:"/kənˈtɛnd/"},
+  {en:"aesthetic",pos:"adj.",cn:"美学的，审美的",phonetic:"/ɛsˈθɛtɪk/"},
+  {en:"critique",pos:"n.",cn:"批评，评论",phonetic:"/krɪˈtik/"},
+  {en:"perfect",pos:"n.",cn:"使完美；完美的",phonetic:"/ˈpərˌfɪkt/"},
+  {en:"canvas",pos:"n.",cn:"帆布；画布；油画",phonetic:"/ˈkænvəs/"},
+  {en:"realm",pos:"n.",cn:"领域；王国",phonetic:"/rɛlm/"},
+  {en:"blend",pos:"n.",cn:"混合；混合物",phonetic:"/blɛnd/"},
+  {en:"collaboration",pos:"n.",cn:"合作；协作",phonetic:"/kəˌlæbərˈeɪʃən/"},
+  {en:"premiere",pos:"n.",cn:"首次公演，首映",phonetic:"/prɛˈmɪr/"},
+  {en:"percussion",pos:"n.",cn:"打击乐器；打击",phonetic:"/pərˈkəʃən/"},
+  {en:"concerto",pos:"n.",cn:"协奏曲",phonetic:"/kənˈʧɛrtoʊ/"},
+  {en:"sentimental",pos:"adj.",cn:"伤感的；感性的",phonetic:"/ˌsɛnəˈmɛnəl/"},
+  {en:"communal",pos:"adj.",cn:"不同群体的；共有的",phonetic:"/kəmˈjunəl/"},
+  {en:"alliance",pos:"n.",cn:"联盟，结盟",phonetic:"/əˈlaɪəns/"},
+  {en:"disprove",pos:"n.",cn:"推翻，反驳",phonetic:"/dɪˈspruv/"},
+  {en:"solidarity",pos:"n.",cn:"团结；一致",phonetic:"/ˌsɑləˈdɛrəti/"},
+  {en:"consciousness",pos:"n.",cn:"意识；观念",phonetic:"/ˈkɑnʃəsnəs/"},
+  {en:"advocate",pos:"v./adj.",cn:"倡导；拥护者",phonetic:"/ˈædvəˌkeɪt/"},
+  {en:"anthropologist",pos:"n.",cn:"人类学家",phonetic:"/ˌænθrəˈpɑləʤɪst/"},
+  {en:"demographic",pos:"adj.",cn:"人口的；人口统计的",phonetic:"/ˌdɛməˈgræfɪk/"},
+  {en:"flee",pos:"n.",cn:"逃跑，逃避",phonetic:"/fli/"},
+  {en:"entity",pos:"n.",cn:"实体；存在",phonetic:"/ˈɛntɪti/"},
+  {en:"hierarchy",pos:"n.",cn:"等级制度；层次",phonetic:"/ˈhaɪˌrɑrki/"},
+  {en:"bind",pos:"n.",cn:"使结合；捆绑；约束；窘境",phonetic:"/baɪnd/"},
+  {en:"assert",pos:"n.",cn:"断言；主张；维护",phonetic:"/əˈsərt/"},
+  {en:"cultivate",pos:"v./adj.",cn:"培养；耕作；建立",phonetic:"/ˈkəltəˌveɪt/"},
+  {en:"facilitate",pos:"v./adj.",cn:"促进；使便利",phonetic:"/fəˈsɪləˌteɪt/"},
+  {en:"cooperation",pos:"n.",cn:"合作；协作",phonetic:"/kˌwɔpərˈeɪʃən/"},
+  {en:"ease",pos:"n.",cn:"使容易；减轻；容易",phonetic:"/iz/"},
+  {en:"reform",pos:"n.",cn:"改革；改造",phonetic:"/rɪˈfɔrm/"},
+  {en:"peel",pos:"n.",cn:"剥皮；果皮",phonetic:"/pil/"},
+  {en:"highland",pos:"n.",cn:"高地，高原",phonetic:"/ˈhaɪlənd/"},
+  {en:"volcanic",pos:"adj.",cn:"火山的",phonetic:"/vɑlˈkænɪk/"},
+  {en:"landslide",pos:"n.",cn:"塌方；占绝对优势的选举",phonetic:"/ˈlænsˌlaɪd/"},
+  {en:"canyon",pos:"n.",cn:"峡谷",phonetic:"/ˈkænjən/"},
+  {en:"cliff",pos:"n.",cn:"悬崖，峭壁",phonetic:"/klɪf/"},
+  {en:"pond",pos:"n.",cn:"池塘",phonetic:"/pɑnd/"},
+  {en:"interior",pos:"n.",cn:"内部；内部的",phonetic:"/ˌɪnˈtɪriər/"},
+  {en:"bulk",pos:"n.",cn:"大量；大部分；体积",phonetic:"/bəlk/"},
+  {en:"characterize",pos:"v.",cn:"描述特性；以…为特征",phonetic:"/ˈkɛrɪktərˌaɪz/"},
+  {en:"invoke",pos:"n.",cn:"调用；唤起；援引",phonetic:"/ˌɪnˈvoʊk/"},
+  {en:"accumulate",pos:"v./adj.",cn:"积累；积聚",phonetic:"/əˈkjumjəˌleɪt/"},
+  {en:"pole",pos:"n.",cn:"杆；极点；磁极",phonetic:"/poʊl/"},
+  {en:"merge",pos:"n.",cn:"合并，融合",phonetic:"/mərʤ/"},
+  {en:"squeeze",pos:"n.",cn:"挤压；榨出；挤进",phonetic:"/skwiz/"},
+  {en:"soak",pos:"n.",cn:"浸泡，浸透",phonetic:"/soʊk/"},
+  {en:"tide",pos:"n.",cn:"潮汐；潮流",phonetic:"/taɪd/"},
+  {en:"discharge",pos:"n.",cn:"放电；排放；解雇",phonetic:"/ˈdɪsˌʧɑrʤ/"},
+  {en:"tropic",pos:"adj.",cn:"热带；回归线",phonetic:"/ˈtrɑpɪk/"},
+],
+Day19: [
+  {en:"deterioration",pos:"n.",cn:"恶化；退化",phonetic:"/dɪˈtɪriərˌeɪʃən/"},
+  {en:"ash",pos:"n.",cn:"灰烬；骨灰",phonetic:"/æʃ/"},
+  {en:"marine",pos:"n.",cn:"海的；海军的",phonetic:"/mərˈin/"},
+  {en:"coastal",pos:"adj.",cn:"沿海的",phonetic:"/ˈkoʊstəl/"},
+  {en:"humid",pos:"n.",cn:"潮湿的",phonetic:"/ˈjumɪd/"},
+  {en:"terraced",pos:"adj./v.",cn:"梯田形的",phonetic:"/ˈtɛrəst/"},
+  {en:"atmospheric",pos:"adj.",cn:"大气的；激动人心的",phonetic:"/ˌætməsˈfɛrɪk/"},
+  {en:"arid",pos:"n.",cn:"干旱的；乏味的",phonetic:"/ˈɛrəd/"},
+  {en:"creep",pos:"n.",cn:"爬行；蹑手蹑脚地走",phonetic:"/krip/"},
+  {en:"erode",pos:"n.",cn:"侵蚀；腐蚀",phonetic:"/ˈiroʊd/"},
+  {en:"radioactive",pos:"adj.",cn:"放射性的",phonetic:"/ˌreɪdioʊˈæktɪv/"},
+  {en:"rot",pos:"n.",cn:"腐烂；腐败",phonetic:"/rɑt/"},
+  {en:"fracture",pos:"n.",cn:"断裂；骨折",phonetic:"/ˈfrækʧər/"},
+  {en:"sediment",pos:"n.",cn:"沉积物；沉淀",phonetic:"/ˈsɛdəmənt/"},
+  {en:"underlie",pos:"n.",cn:"位于…之下；构成…的基础",phonetic:"/ˌəndərˈlaɪ/"},
+  {en:"inhibit",pos:"n.",cn:"抑制；阻止",phonetic:"/ˌɪnˈhɪbət/"},
+  {en:"buffer",pos:"n.",cn:"缓冲；减震器",phonetic:"/ˈbəfər/"},
+  {en:"astronomer",pos:"n.",cn:"天文学家",phonetic:"/əˈstrɑnəmər/"},
+  {en:"vast",pos:"n.",cn:"巨大的，广阔的",phonetic:"/væst/"},
+  {en:"universe",pos:"n.",cn:"宇宙；领域",phonetic:"/ˈjunəˌvərs/"},
+  {en:"collide",pos:"n.",cn:"碰撞；冲突",phonetic:"/kəˈlaɪd/"},
+  {en:"debris",pos:"n.",cn:"碎片，残骸",phonetic:"/dəˈbri/"},
+  {en:"glare",pos:"n.",cn:"刺眼的光；怒视",phonetic:"/glɛr/"},
+  {en:"initiate",pos:"v./adj.",cn:"发起；开始；启蒙",phonetic:"/ˌɪˈnɪʃiˌeɪt/"},
+  {en:"magnetic",pos:"adj.",cn:"磁的；富有吸引力的",phonetic:"/mægˈnɛtɪk/"},
+  {en:"bombard",pos:"n.",cn:"轰击；连珠炮似地提问",phonetic:"/bɑmˈbɑrd/"},
+  {en:"charged",pos:"adj./v.",cn:"带电的；饱含激情的",phonetic:"/ʧɑrʤd/"},
+  {en:"embed",pos:"adj./v.",cn:"嵌入；使根深蒂固",phonetic:"/ɪmˈbɛd/"},
+  {en:"faint",pos:"n.",cn:"微弱的；晕眩的；昏厥",phonetic:"/feɪnt/"},
+  {en:"lunar",pos:"n.",cn:"月亮的，月球的",phonetic:"/ˈlunər/"},
+  {en:"exert",pos:"n.",cn:"施加；运用；发挥",phonetic:"/ɪgˈzərt/"},
+  {en:"meteor",pos:"n.",cn:"流星",phonetic:"/ˈmitiər/"},
+  {en:"cosmic",pos:"adj.",cn:"宇宙的；巨大且重要的",phonetic:"/ˈkɑzmɪk/"},
+  {en:"tank",pos:"n.",cn:"罐；坦克；彻底失败",phonetic:"/tæŋk/"},
+  {en:"convert",pos:"n.",cn:"转变；皈依",phonetic:"/ˈkɑnvərt/"},
+  {en:"accuracy",pos:"n.",cn:"准确性，精确",phonetic:"/ˈækjərəsi/"},
+  {en:"rectangular",pos:"n.",cn:"长方形的，矩形的",phonetic:"/rɛkˈtæŋgjələr/"},
+  {en:"oval",pos:"n.",cn:"椭圆形；椭圆形的",phonetic:"/ˈoʊvəl/"},
+  {en:"thermal",pos:"adj.",cn:"热的；保暖的",phonetic:"/ˈθərməl/"},
+  {en:"conform",pos:"n.",cn:"遵守；符合；一致",phonetic:"/kənˈfɔrm/"},
+  {en:"particle",pos:"n.",cn:"粒子；颗粒",phonetic:"/ˈpɑrtɪkəl/"},
+  {en:"feasible",pos:"adj.",cn:"可行的；可能的",phonetic:"/ˈfizəbəl/"},
+  {en:"pulse",pos:"n.",cn:"脉冲；脉搏；搏动",phonetic:"/pəls/"},
+  {en:"optical",pos:"adj.",cn:"光学的；视觉的",phonetic:"/ˈɑptɪkəl/"},
+  {en:"fluid",pos:"n.",cn:"液体；易变的",phonetic:"/fluɪd/"},
+  {en:"axis",pos:"n.",cn:"轴，轴线",phonetic:"/ˈæksəs/"},
+  {en:"toss",pos:"n.",cn:"投，掷；摇摆",phonetic:"/tɔs/"},
+  {en:"decimal",pos:"adj.",cn:"十进制；小数",phonetic:"/ˈdɛsəməl/"},
+  {en:"element",pos:"n.",cn:"元素；要素；组成部分",phonetic:"/ˈɛləmənt/"},
+  {en:"tin",pos:"n.",cn:"锡；罐头",phonetic:"/tɪn/"},
+],
+Day20: [
+  {en:"sum",pos:"n.",cn:"总和；金额；总结",phonetic:"/səm/"},
+  {en:"acid",pos:"n.",cn:"酸；酸的；尖酸的",phonetic:"/ˈæsəd/"},
+  {en:"extract",pos:"n.",cn:"提取；摘录；抽出",phonetic:"/ˈɛkˌstrækt/"},
+  {en:"chamber",pos:"n.",cn:"腔，室；房间",phonetic:"/ˈʧeɪmbər/"},
+  {en:"commodity",pos:"n.",cn:"商品；日用品",phonetic:"/kəˈmɑdəti/"},
+  {en:"hydrogen",pos:"n.",cn:"氢气",phonetic:"/ˈhaɪdrəʤən/"},
+  {en:"dissolve",pos:"n.",cn:"溶解；解散；消失",phonetic:"/dɪˈzɑlv/"},
+  {en:"plug",pos:"n.",cn:"塞住；推广；插头；塞子",phonetic:"/pləg/"},
+  {en:"contaminate",pos:"v./adj.",cn:"污染，弄脏",phonetic:"/kənˈtæməˌneɪt/"},
+  {en:"renowned",pos:"adj./v.",cn:"著名的，闻名的",phonetic:"/rɪˈnaʊnd/"},
+  {en:"terrific",pos:"adj.",cn:"极好的，绝妙的",phonetic:"/tərˈɪfɪk/"},
+  {en:"thrilled",pos:"adj./v.",cn:"非常兴奋的，极为激动的",phonetic:"/θrɪld/"},
+  {en:"prep",pos:"n.",cn:"预习；准备；预备学校",phonetic:"/prɛp/"},
+  {en:"comprehend",pos:"n.",cn:"理解，领悟",phonetic:"/ˌkɑmpriˈhɛnd/"},
+  {en:"recap",pos:"n.",cn:"概括，扼要重述",phonetic:"/ˈriˌkæp/"},
+  {en:"swamp",pos:"n.",cn:"淹没；使应接不暇；沼泽",phonetic:"/swɔmp/"},
+  {en:"misinterpret",pos:"n.",cn:"误解，曲解",phonetic:"/mɪsɪnˈtərprət/"},
+  {en:"auditorium",pos:"n.",cn:"礼堂；观众席",phonetic:"/ˌɔdəˈtɔriəm/"},
+  {en:"audition",pos:"n.",cn:"试镜；试演；试听",phonetic:"/ɑˈdɪʃən/"},
+  {en:"acoustics",pos:"n.",cn:"音响效果；声学",phonetic:"/əˈkustɪks/"},
+  {en:"overlap",pos:"n.",cn:"重叠；重合",phonetic:"/ˈoʊvərˌlæp/"},
+  {en:"relocate",pos:"v./adj.",cn:"迁移，搬迁",phonetic:"/ˌriˈloʊkeɪt/"},
+  {en:"booth",pos:"n.",cn:"亭，摊位",phonetic:"/buθ/"},
+  {en:"backfire",pos:"n.",cn:"适得其反；回火",phonetic:"/ˈbækˌfaɪr/"},
+  {en:"recharge",pos:"n.",cn:"充电；休整，恢复精力",phonetic:"/riˈʧɑrʤ/"},
+  {en:"overcrowded",pos:"adj./v.",cn:"过于拥挤的",phonetic:"/ˈoʊvərˌkraʊdɪd/"},
+  {en:"municipal",pos:"adj.",cn:"市政的，市的",phonetic:"/mjuˈnɪsəpəl/"},
+  {en:"anonymous",pos:"adj.",cn:"匿名的；无名的",phonetic:"/əˈnɑnəməs/"},
+  {en:"payroll",pos:"n.",cn:"工资总支出；工资名单",phonetic:"/ˈpeɪˌroʊl/"},
+  {en:"scribe",pos:"n.",cn:"抄写员",phonetic:"/skraɪb/"},
+  {en:"converse",pos:"n.",cn:"交谈；相反的",phonetic:"/ˈkɑnvərs/"},
+  {en:"overhear",pos:"n.",cn:"无意中听到",phonetic:"/ˈoʊvərˈhir/"},
+  {en:"radiator",pos:"n.",cn:"散热器；冷却器",phonetic:"/ˈreɪdiˌeɪtər/"},
+  {en:"drill",pos:"n.",cn:"训练；钻机；钻孔",phonetic:"/drɪl/"},
+  {en:"reschedule",pos:"n.",cn:"改期，重新安排",phonetic:"/riˈskɛʤul/"},
+  {en:"rake",pos:"n.",cn:"耙；梳理；搜寻",phonetic:"/reɪk/"},
+  {en:"impersonal",pos:"adj.",cn:"客观的；冷淡的",phonetic:"/ˌɪmˈpərsənəl/"},
+  {en:"prioritize",pos:"v.",cn:"使优先；排序",phonetic:"/praɪˈɔrəˌtaɪz/"},
+  {en:"digestive",pos:"adj.",cn:"消化的",phonetic:"/daɪˈʤɛstɪv/"},
+  {en:"recollection",pos:"n.",cn:"回忆；记忆",phonetic:"/ˌrɛkəˈlɛkʃən/"},
+  {en:"cessation",pos:"n.",cn:"停止；中断",phonetic:"/ˌsɛˈseɪʃən/"},
+  {en:"deceitful",pos:"adj.",cn:"不诚实的，骗人的",phonetic:"/dɪˈsitfəl/"},
+  {en:"defer",pos:"n.",cn:"推迟，延期",phonetic:"/dɪˈfər/"},
+  {en:"cascade",pos:"n.",cn:"一连串；瀑布；如瀑布般落下",phonetic:"/kæˈskeɪd/"},
+  {en:"circadian",pos:"n.",cn:"昼夜节律的",phonetic:"/sərˈkeɪdiən/"},
+  {en:"asymmetrical",pos:"adj.",cn:"不对称的",phonetic:"/ˌeɪsəˈmɛtrɪkəl/"},
+  {en:"redirect",pos:"n.",cn:"使转向",phonetic:"/ˌridərˈɛkt/"},
+  {en:"subliminal",pos:"adj.",cn:"下意识的，潜意识的",phonetic:"/səˈblɪmɪnəl/"},
+  {en:"tone",pos:"n.",cn:"肌肉结实度；语气；色调",phonetic:"/toʊn/"},
+  {en:"hemisphere",pos:"n.",cn:"脑半球；地球半球",phonetic:"/ˈhɛmɪsˌfɪr/"},
+],
+Day21: [
+  {en:"physiological",pos:"adj.",cn:"生理学的",phonetic:"/ˌfɪziəˈlɑʤɪkəl/"},
+  {en:"static",pos:"adj.",cn:"静态的；静电",phonetic:"/ˈstætɪk/"},
+  {en:"irrational",pos:"adj.",cn:"不理性的",phonetic:"/ˌɪˈræʃənəl/"},
+  {en:"hippocampus",pos:"n.",cn:"海马体",phonetic:"/ˌhɪpoʊˈkæmpəs/"},
+  {en:"yawn",pos:"n.",cn:"打哈欠",phonetic:"/jɔn/"},
+  {en:"saliva",pos:"n.",cn:"唾液",phonetic:"/səˈlaɪvə/"},
+  {en:"chromosome",pos:"n.",cn:"染色体",phonetic:"/ˈkroʊməˌzoʊm/"},
+  {en:"beverage",pos:"n.",cn:"饮料",phonetic:"/ˈbɛvərɪʤ/"},
+  {en:"caffeine",pos:"n.",cn:"咖啡因",phonetic:"/kæˈfin/"},
+  {en:"cinnamon",pos:"n.",cn:"肉桂皮",phonetic:"/ˈsɪnəmən/"},
+  {en:"hearth",pos:"n.",cn:"炉床，灶台",phonetic:"/hɑrθ/"},
+  {en:"stationary",pos:"n.",cn:"固定的，静止的",phonetic:"/ˈsteɪʃəˌnɛri/"},
+  {en:"melodious",pos:"adj.",cn:"悦耳的",phonetic:"/məˈloʊdiəs/"},
+  {en:"swift",pos:"n.",cn:"迅速的，敏捷的",phonetic:"/swɪft/"},
+  {en:"quatetk",pos:"n.",cn:"四重奏",phonetic:"/quatetk*/"},
+  {en:"broth",pos:"n.",cn:"肉汤",phonetic:"/brɔθ/"},
+  {en:"diversion",pos:"n.",cn:"娱乐；转移",phonetic:"/dɪˈvərʒən/"},
+  {en:"clove",pos:"n.",cn:"丁香",phonetic:"/clove*/"},
+  {en:"citric",pos:"adj.",cn:"柠檬的，柑橘类的",phonetic:"/ˈsɪtrɪk/"},
+  {en:"ferment",pos:"n.",cn:"发酵；动荡",phonetic:"/ˈfərmɛnt/"},
+  {en:"foodstuff",pos:"n.",cn:"食品，食物",phonetic:"/ˈfudˌstəf/"},
+  {en:"bustling",pos:"v./n.",cn:"熙熙攘攘的",phonetic:"/ˈbəsəlɪŋ/"},
+  {en:"cordial",pos:"adj.",cn:"热情友好的",phonetic:"/ˈkɔrʤəl/"},
+  {en:"logging",pos:"v./n.",cn:"伐木作业",phonetic:"/ˈlɔgɪŋ/"},
+  {en:"experimental",pos:"adj.",cn:"实验性的",phonetic:"/ɪkˌspɛrɪˈmɛntəl/"},
+  {en:"unusable",pos:"adj.",cn:"无法使用的",phonetic:"/ənˈjuzəbəl/"},
+  {en:"infestation",pos:"n.",cn:"侵扰；横行",phonetic:"/ˌɪnˈfɛˈsteɪʃən/"},
+  {en:"lumber",pos:"n.",cn:"木材；笨拙地移动",phonetic:"/ˈləmbər/"},
+  {en:"obstruct",pos:"n.",cn:"阻塞；妨碍",phonetic:"/əbˈstrəkt/"},
+  {en:"tract",pos:"n.",cn:"大片土地；体内的道",phonetic:"/trækt/"},
+  {en:"fault",pos:"n.",cn:"断层；缺点；过错",phonetic:"/fɔlt/"},
+  {en:"deplete",pos:"n.",cn:"耗尽；枯竭",phonetic:"/dɪˈplit/"},
+  {en:"slick",pos:"n.",cn:"浮油；光滑的；圆滑的",phonetic:"/slɪk/"},
+  {en:"advantageous",pos:"adj.",cn:"有利的，有益的",phonetic:"/ˌædvənˈteɪʤəs/"},
+  {en:"propel",pos:"n.",cn:"推进，推动",phonetic:"/prəˈpɛl/"},
+  {en:"marsh",pos:"n.",cn:"沼泽，湿地",phonetic:"/mɑrʃ/"},
+  {en:"coating",pos:"v./n.",cn:"涂层，覆盖层",phonetic:"/ˈkoʊtɪŋ/"},
+  {en:"inhospitable",pos:"adj.",cn:"不适宜居住的；不好客的",phonetic:"/ˌɪnˈhɑspɪtəbəl/"},
+  {en:"deforest",pos:"n.",cn:"伐林，毁林",phonetic:"/dɪˈfɔrəst/"},
+  {en:"rusty",pos:"n.",cn:"生锈的；生疏的",phonetic:"/ˈrəsti/"},
+  {en:"nourish",pos:"adj.",cn:"滋养，养育",phonetic:"/nərɪʃ/"},
+  {en:"intermittent",pos:"n.",cn:"间歇的；断断续续的",phonetic:"/ˌɪntərˈmɪtənt/"},
+  {en:"abundant",pos:"n.",cn:"丰富的，充裕的",phonetic:"/əˈbəndənt/"},
+  {en:"drawback",pos:"n.",cn:"缺点，不利条件",phonetic:"/ˈdrɔˌbæk/"},
+  {en:"shaft",pos:"n.",cn:"轴；杆；苛待",phonetic:"/ʃæft/"},
+  {en:"questionable",pos:"adj.",cn:"可疑的",phonetic:"/kˈwɛsʧənəbəl/"},
+  {en:"amplification",pos:"n.",cn:"放大；增强",phonetic:"/ˌæmpləfəˈkeɪʃən/"},
+  {en:"stealth",pos:"n.",cn:"隐身性能；隐形的",phonetic:"/stɛlθ/"},
+  {en:"compatibility",pos:"n.",cn:"兼容性；和睦相处",phonetic:"/kəmˌpætəˈbɪləˌti/"},
+  {en:"deflect",pos:"n.",cn:"使偏斜，使转向",phonetic:"/dɪˈflɛkt/"},
+],
+Day22: [
+  {en:"obsolete",pos:"n.",cn:"过时的；废弃的",phonetic:"/ˌɑbsəˈlit/"},
+  {en:"inefficient",pos:"n.",cn:"效率低的",phonetic:"/ˌɪnɪˈfɪʃənt/"},
+  {en:"unreliable",pos:"adj.",cn:"不可靠的",phonetic:"/ˌənrɪˈlaɪəbəl/"},
+  {en:"pace",pos:"n.",cn:"调整节奏；踱步；速度",phonetic:"/peɪs/"},
+  {en:"apprehensive",pos:"adj.",cn:"担心的，忧虑的",phonetic:"/ˌæprɪˈhɛnsɪv/"},
+  {en:"boulevard",pos:"n.",cn:"林荫大道",phonetic:"/ˈbʊləˌvɑrd/"},
+  {en:"wagon",pos:"n.",cn:"四轮载重马车；货车车厢",phonetic:"/ˈwægən/"},
+  {en:"haul",pos:"n.",cn:"拖，拉",phonetic:"/hɔl/"},
+  {en:"hull",pos:"n.",cn:"船体；去壳",phonetic:"/həl/"},
+  {en:"dioxide",pos:"n.",cn:"二氧化物",phonetic:"/daɪˈɑkˌsaɪd/"},
+  {en:"interconnect",pos:"n.",cn:"互相连接",phonetic:"/ˌɪntərkəˈnɛkt/"},
+  {en:"moor",pos:"n.",cn:"停泊；荒野",phonetic:"/mʊr/"},
+  {en:"overland",pos:"n.",cn:"陆路的；通过陆路",phonetic:"/ˈoʊvərˌlænd/"},
+  {en:"laden",pos:"n.",cn:"装满的；充满的",phonetic:"/ˈleɪdən/"},
+  {en:"sod",pos:"n.",cn:"草皮",phonetic:"/sɑd/"},
+  {en:"ornate",pos:"v./adj.",cn:"华美的，富丽的",phonetic:"/ɔrˈneɪt/"},
+  {en:"leftover",pos:"n.",cn:"残留物；剩余的",phonetic:"/ˈlɛfˌtoʊvər/"},
+  {en:"mediocre",pos:"n.",cn:"普通的，平庸的",phonetic:"/ˌmidiˈoʊkər/"},
+  {en:"hatchway",pos:"n.",cn:"天窗，舱口",phonetic:"/hatchway*/"},
+  {en:"kiln",pos:"n.",cn:"窑，炉",phonetic:"/kɪln/"},
+  {en:"afield",pos:"n.",cn:"在远方，远离",phonetic:"/əˈfild/"},
+  {en:"pillar",pos:"n.",cn:"柱子；核心，支柱",phonetic:"/ˈpɪlər/"},
+  {en:"plaster",pos:"n.",cn:"石膏；膏药；涂灰泥",phonetic:"/ˈplæstər/"},
+  {en:"parlor",pos:"n.",cn:"起居室，客厅",phonetic:"/ˈpɑrlər/"},
+  {en:"obscure",pos:"n.",cn:"模糊的；晦涩的；使模糊",phonetic:"/əbˈskjʊr/"},
+  {en:"ornament",pos:"n.",cn:"装饰；装饰物",phonetic:"/ˈɔrnəmənt/"},
+  {en:"aqueduct",pos:"n.",cn:"渡槽，高架渠",phonetic:"/ˈækwəˌdəkt/"},
+  {en:"industrialization",pos:"n.",cn:"工业化",phonetic:"/ˌɪnˌdəstriəlɪˈzeɪʃən/"},
+  {en:"revolve",pos:"n.",cn:"旋转，环绕",phonetic:"/riˈvɑlv/"},
+  {en:"resilient",pos:"n.",cn:"有弹性的；有韧性的",phonetic:"/rɪˈzɪljənt/"},
+  {en:"adversity",pos:"n.",cn:"逆境；不幸",phonetic:"/ædˈvərsɪˌti/"},
+  {en:"aept",pos:"n.",cn:"擅长的，熟练的；高手",phonetic:"/aept*/"},
+  {en:"long-lasting",pos:"v./n.",cn:"持久的",phonetic:"/long-lasting*/"},
+  {en:"interlock",pos:"n.",cn:"连结，相关",phonetic:"/ˌɪntərˈlɑk/"},
+  {en:"heredity",pos:"n.",cn:"遗传",phonetic:"/hərˈɛdəti/"},
+  {en:"potent",pos:"n.",cn:"有效力的，强有力的",phonetic:"/ˈpoʊtənt/"},
+  {en:"predominant",pos:"n.",cn:"主导的；主要的",phonetic:"/prɪˈdɑmənənt/"},
+  {en:"persistence",pos:"n.",cn:"坚持不懈；持续存在",phonetic:"/pərˈsɪstəns/"},
+  {en:"immaturity",pos:"n.",cn:"不成熟",phonetic:"/ˌɪməˈʧʊrɪti/"},
+  {en:"approximate",pos:"v./adj.",cn:"大约的；近似的",phonetic:"/əˈprɑksəˌmeɪt/"},
+  {en:"blink",pos:"n.",cn:"眨眼睛；闪烁",phonetic:"/blɪŋk/"},
+  {en:"predisposition",pos:"n.",cn:"倾向；易感性",phonetic:"/ˌpridɪspəˈzɪʃən/"},
+  {en:"stack",pos:"n.",cn:"堆放；一大堆",phonetic:"/stæk/"},
+  {en:"sophistication",pos:"n.",cn:"复杂性；世故；精密",phonetic:"/səˌfɪstəˈkeɪʃən/"},
+  {en:"utilitarian",pos:"n.",cn:"实用的；功利的",phonetic:"/juˌtɪləˈtɛriən/"},
+  {en:"spout",pos:"n.",cn:"容器的嘴；水流；喷出",phonetic:"/spaʊt/"},
+  {en:"restricted",pos:"adj./v.",cn:"有限的；保密的",phonetic:"/riˈstrɪktɪd/"},
+  {en:"mold",pos:"n.",cn:"制模；霉菌；模型",phonetic:"/moʊld/"},
+  {en:"overwork",pos:"n.",cn:"使过度劳累",phonetic:"/ˌoʊvərˈwərk/"},
+  {en:"durable",pos:"adj.",cn:"耐用的，持久的",phonetic:"/ˈdʊrəbəl/"},
+],
+Day23: [
+  {en:"cord",pos:"n.",cn:"电线；细绳",phonetic:"/kɔrd/"},
+  {en:"flake",pos:"n.",cn:"小薄片；剥落",phonetic:"/fleɪk/"},
+  {en:"furnace",pos:"n.",cn:"熔炉",phonetic:"/ˈfərnəs/"},
+  {en:"ivory",pos:"n.",cn:"象牙；象牙色",phonetic:"/ˈaɪvəri/"},
+  {en:"opaque",pos:"n.",cn:"不透明的；难理解的",phonetic:"/oʊˈpeɪk/"},
+  {en:"inferior",pos:"n.",cn:"较差的；低等的",phonetic:"/ˌɪnˈfɪriər/"},
+  {en:"endow",pos:"n.",cn:"给予；捐款",phonetic:"/ɛnˈdaʊ/"},
+  {en:"torch",pos:"n.",cn:"火炬；手电筒；放火烧",phonetic:"/tɔrʧ/"},
+  {en:"crinkle",pos:"n.",cn:"皱纹；变皱",phonetic:"/crinkle*/"},
+  {en:"autonomous",pos:"adj.",cn:"自治的；自主的",phonetic:"/ɔˈtɑnəməs/"},
+  {en:"repetition",pos:"n.",cn:"重复；反复",phonetic:"/ˌrɛpəˈtɪʃən/"},
+  {en:"ore",pos:"n.",cn:"矿石",phonetic:"/ɔr/"},
+  {en:"facial",pos:"adj.",cn:"面部的",phonetic:"/ˈfeɪʃəl/"},
+  {en:"knack",pos:"n.",cn:"技能，本领",phonetic:"/næk/"},
+  {en:"intentionally",pos:"adv./adj.",cn:"有意地，故意地",phonetic:"/ˌɪnˈtɛnʃənəli/"},
+  {en:"patriotic",pos:"adj.",cn:"爱国的",phonetic:"/ˌpeɪtriˈɑtɪk/"},
+  {en:"figurine",pos:"n.",cn:"小雕像，小塑像",phonetic:"/ˌfɪgjərˈin/"},
+  {en:"earthenware",pos:"n.",cn:"陶器",phonetic:"/ˈərθənˌwɛr/"},
+  {en:"mute",pos:"n.",cn:"无声的；弱音器；消音",phonetic:"/mjut/"},
+  {en:"uncanny",pos:"n.",cn:"异乎寻常的，不可思议的",phonetic:"/ənˈkæni/"},
+  {en:"bleak",pos:"n.",cn:"凄凉的；无望的",phonetic:"/blik/"},
+  {en:"stroke",pos:"n.",cn:"一笔；一次好运；中风；轻抚",phonetic:"/stroʊk/"},
+  {en:"celebrated",pos:"adj./v.",cn:"著名的，闻名的",phonetic:"/ˈsɛləˌbreɪtɪd/"},
+  {en:"pluck",pos:"n.",cn:"拨弦；采摘；勇气",phonetic:"/plək/"},
+  {en:"artisan",pos:"n.",cn:"工匠，手艺人",phonetic:"/ˈɑrtəzən/"},
+  {en:"slab",pos:"n.",cn:"厚板，平板",phonetic:"/slæb/"},
+  {en:"outdated",pos:"adj./v.",cn:"过时的，老式的",phonetic:"/ˈaʊtˌdeɪtɪd/"},
+  {en:"arduous",pos:"adj.",cn:"费力的，艰难的",phonetic:"/ˈɑrʤuəs/"},
+  {en:"motif",pos:"n.",cn:"装饰图案；主题",phonetic:"/moʊˈtif/"},
+  {en:"resonate",pos:"v./adj.",cn:"共鸣；回响",phonetic:"/ˈrɛzəˌneɪt/"},
+  {en:"chaotic",pos:"adj.",cn:"混乱的",phonetic:"/keɪˈɑtɪk/"},
+  {en:"three-dimensional",pos:"adj.",cn:"三维的，立体的",phonetic:"/θˌrizdɪˈmɛnʃənəl/"},
+  {en:"suite",pos:"n.",cn:"组曲；套房；一套家具",phonetic:"/swit/"},
+  {en:"ensemble",pos:"n.",cn:"合奏曲；乐团；整体",phonetic:"/ɑnˈsɑmbəl/"},
+  {en:"marvel",pos:"n.",cn:"奇迹；感到惊异",phonetic:"/ˈmɑrvəl/"},
+  {en:"manifestation",pos:"n.",cn:"表现；显现",phonetic:"/ˌmænəfɛˈsteɪʃən/"},
+  {en:"chant",pos:"n.",cn:"吟唱；反复叫喊",phonetic:"/ʧænt/"},
+  {en:"analogous",pos:"adj.",cn:"类似的；可比的",phonetic:"/əˈnæləgəs/"},
+  {en:"bust",pos:"n.",cn:"半身像；胸部；破产的；打破",phonetic:"/bəst/"},
+  {en:"geometric",pos:"adj.",cn:"几何的",phonetic:"/ˌʤiəˈmɛtrɪk/"},
+  {en:"pave",pos:"n.",cn:"创造条件；铺路",phonetic:"/peɪv/"},
+  {en:"cubism",pos:"n.",cn:"立体主义",phonetic:"/ˈkjubɪzəm/"},
+  {en:"spiritual",pos:"adj.",cn:"精神的；灵歌",phonetic:"/ˈspɪrɪˌʧuəl/"},
+  {en:"entertainer",pos:"n.",cn:"表演者，艺人",phonetic:"/ˌɛnərˈteɪnər/"},
+  {en:"unconventional",pos:"adj.",cn:"非传统的",phonetic:"/ˌənkənˈvɛnʃənəl/"},
+  {en:"accidental",pos:"adj.",cn:"意外的，偶然的",phonetic:"/ˌæksəˈdɛnəl/"},
+  {en:"humiliate",pos:"v./adj.",cn:"使蒙羞，使丢脸",phonetic:"/hjuˈmɪliˌeɪt/"},
+  {en:"scroll",pos:"n.",cn:"卷轴；滚动",phonetic:"/skroʊl/"},
+  {en:"extrinsic",pos:"adj.",cn:"外在的，外部的",phonetic:"/ɛkˈstrɪnsɪk/"},
+  {en:"esteemed",pos:"adj./v.",cn:"受尊敬的",phonetic:"/ɛˈstimd/"},
+],
+Day24: [
+  {en:"ambiguity",pos:"n.",cn:"模糊；歧义",phonetic:"/ˌæmbɪˈgjuəti/"},
+  {en:"cosmopolitan",pos:"n.",cn:"见识广的；世界性的",phonetic:"/ˌkɑzməˈpɑlətən/"},
+  {en:"exposition",pos:"n.",cn:"阐述；展览会",phonetic:"/ˌɛkspəˈzɪʃən/"},
+  {en:"unconsciously",pos:"adv./adj.",cn:"无意地，不知不觉地",phonetic:"/ˌənˈkɑnʃəsli/"},
+  {en:"egocentric",pos:"adj.",cn:"自我中心的",phonetic:"/ˌigoʊˈsɛntrɪk/"},
+  {en:"gist",pos:"n.",cn:"要点，主旨",phonetic:"/ʤɪst/"},
+  {en:"notepad",pos:"n.",cn:"记事本",phonetic:"/notepad*/"},
+  {en:"academia",pos:"n.",cn:"学术界",phonetic:"/ˌækəˈdimiə/"},
+  {en:"devotion",pos:"n.",cn:"奉献；宗教敬拜",phonetic:"/dɪˈvoʊʃən/"},
+  {en:"terminology",pos:"n.",cn:"术语，专门用语",phonetic:"/ˌtərmɪˈnɑləʤi/"},
+  {en:"discriminate",pos:"v./adj.",cn:"歧视；区分",phonetic:"/dɪˈskrɪməˌneɪt/"},
+  {en:"encyclopedia",pos:"n.",cn:"百科全书",phonetic:"/ɪnˌsaɪkləˈpidiə/"},
+  {en:"delve",pos:"n.",cn:"探索，探究；翻找",phonetic:"/dɛlv/"},
+  {en:"inaccurate",pos:"v./adj.",cn:"不准确的",phonetic:"/ˌɪˈnækjərət/"},
+  {en:"junk",pos:"n.",cn:"废旧物品，垃圾；丢弃",phonetic:"/ʤəŋk/"},
+  {en:"enclose",pos:"n.",cn:"包围；随函附上",phonetic:"/ɪnˈkloʊz/"},
+  {en:"exhibit",pos:"n.",cn:"展示；展览品",phonetic:"/ɪgˈzɪbɪt/"},
+  {en:"integration",pos:"n.",cn:"整合；融合",phonetic:"/ˌɪnəˈgreɪʃən/"},
+  {en:"entail",pos:"n.",cn:"需要；必然导致",phonetic:"/ɛnˈteɪl/"},
+  {en:"shun",pos:"n.",cn:"避开，回避",phonetic:"/ʃən/"},
+  {en:"blacksmith",pos:"n.",cn:"铁匠",phonetic:"/ˈblæksˌmɪθ/"},
+  {en:"overstate",pos:"v./adj.",cn:"夸大，夸张",phonetic:"/ˈoʊvərˌsteɪt/"},
+  {en:"anecdotal",pos:"adj.",cn:"轶事的，趣闻的",phonetic:"/ˌænɪkˈdoʊtəl/"},
+  {en:"stunt",pos:"n.",cn:"阻碍生长；特技表演",phonetic:"/stənt/"},
+  {en:"substantiate",pos:"v./adj.",cn:"证实；证明",phonetic:"/səbˈstænʧiˌeɪt/"},
+  {en:"elicit",pos:"n.",cn:"引出；探出",phonetic:"/ɪˈlɪsɪt/"},
+  {en:"resilience",pos:"n.",cn:"韧性；恢复力",phonetic:"/rɪˈzɪljəns/"},
+  {en:"prestige",pos:"n.",cn:"声望；威信",phonetic:"/prɛˈstiʒ/"},
+  {en:"degrade",pos:"n.",cn:"退化；贬低",phonetic:"/dɪˈgreɪd/"},
+  {en:"disintegrate",pos:"v./adj.",cn:"碎裂，瓦解",phonetic:"/dɪˈsɪntəˌgreɪt/"},
+  {en:"coil",pos:"n.",cn:"一卷；缠绕",phonetic:"/kɔɪl/"},
+  {en:"surmise",pos:"n.",cn:"推测；猜测",phonetic:"/sərˈmaɪz/"},
+  {en:"opportunist",pos:"n.",cn:"机会主义者",phonetic:"/ˌɑpərˈtunɪst/"},
+  {en:"engulf",pos:"n.",cn:"吞没，淹没",phonetic:"/ɪnˈgəlf/"},
+  {en:"symbiosis",pos:"n.",cn:"共生关系；合作关系",phonetic:"/ˌsɪmbaɪˈoʊsəs/"},
+  {en:"multicellular",pos:"n.",cn:"多细胞的",phonetic:"/multicellular*/"},
+  {en:"stain",pos:"n.",cn:"染色；玷污；污渍",phonetic:"/steɪn/"},
+  {en:"invasive",pos:"adj.",cn:"侵入的，侵袭的",phonetic:"/ˌɪnˈveɪsɪv/"},
+  {en:"interdependent",pos:"n.",cn:"相互依赖的",phonetic:"/ˌɪntərdɪˈpɛndənt/"},
+  {en:"onset",pos:"n.",cn:"开始；发作",phonetic:"/ˈɔnˌsɛt/"},
+  {en:"sterile",pos:"n.",cn:"无菌的；贫瘠的；不孕的",phonetic:"/ˈstɛrəl/"},
+  {en:"unearth",pos:"n.",cn:"发掘；发现",phonetic:"/əˈnərθ/"},
+  {en:"fungal",pos:"adj.",cn:"真菌的",phonetic:"/ˈfəŋgəl/"},
+  {en:"biotic",pos:"adj.",cn:"生物的",phonetic:"/biotic*/"},
+  {en:"advent",pos:"n.",cn:"出现，到来",phonetic:"/ˈædˌvɛnt/"},
+  {en:"vent",pos:"n.",cn:"排放口；排放；发泄",phonetic:"/vɛnt/"},
+  {en:"biotechnology",pos:"n.",cn:"生物技术",phonetic:"/ˌbaɪoʊˌtɛkˈnɑləʤi/"},
+  {en:"incubator",pos:"n.",cn:"培养皿；孵化器",phonetic:"/ˈɪŋkjəˌbeɪtər/"},
+  {en:"harness",pos:"n.",cn:"利用；套马具",phonetic:"/ˈhɑrnɪs/"},
+  {en:"bioluminescence",pos:"n.",cn:"生物发光",phonetic:"/bioluminescence*/"},
+],
+Day25: [
+  {en:"spore",pos:"n.",cn:"孢子",phonetic:"/spɔr/"},
+  {en:"predation",pos:"n.",cn:"捕食；掠夺",phonetic:"/prəˈdeɪʃən/"},
+  {en:"innate",pos:"v./adj.",cn:"天生的，与生俱来的",phonetic:"/ˌɪˈneɪt/"},
+  {en:"disorient",pos:"n.",cn:"使失去方向感",phonetic:"/dɪˈsɔriˌɛnt/"},
+  {en:"extant",pos:"n.",cn:"现存的，尚存的",phonetic:"/ˈɛkstənt/"},
+  {en:"herbivore",pos:"n.",cn:"食草动物",phonetic:"/ˈərbɪˌvɔr/"},
+  {en:"hibernate",pos:"v./adj.",cn:"冬眠，蛰伏",phonetic:"/ˈhaɪbərˌneɪt/"},
+  {en:"preposterous",pos:"adj.",cn:"荒谬的，可笑的",phonetic:"/prɪˈpɑstərəs/"},
+  {en:"secrete",pos:"n.",cn:"分泌；隐藏",phonetic:"/sɪˈkrit/"},
+  {en:"withstand",pos:"n.",cn:"经受，承受",phonetic:"/wɪθˈstænd/"},
+  {en:"deciduous",pos:"adj.",cn:"落叶的",phonetic:"/ˌdɪˈsɪʤuəs/"},
+  {en:"germinate",pos:"v./adj.",cn:"发芽，开始生长",phonetic:"/ˈʤərməˌneɪt/"},
+  {en:"botanical",pos:"adj.",cn:"植物学的",phonetic:"/bəˈtænɪkəl/"},
+  {en:"sprout",pos:"n.",cn:"发芽；新芽",phonetic:"/spraʊt/"},
+  {en:"rarity",pos:"n.",cn:"稀有；稀有物",phonetic:"/ˈrɛrɪti/"},
+  {en:"humidity",pos:"n.",cn:"潮湿，湿气",phonetic:"/hjuˈmɪdəti/"},
+  {en:"continental",pos:"adj.",cn:"大陆的",phonetic:"/ˌkɑntəˈnɛnəl/"},
+  {en:"drift",pos:"n.",cn:"漂流；主旨；漂移",phonetic:"/drɪft/"},
+  {en:"streak",pos:"n.",cn:"条纹；性格特征；飞奔",phonetic:"/strik/"},
+  {en:"terrain",pos:"n.",cn:"地形；地势",phonetic:"/təreɪn/"},
+  {en:"plate",pos:"v./adj.",cn:"板块；盘子；覆盖",phonetic:"/pleɪt/"},
+  {en:"crust",pos:"n.",cn:"地壳；外皮；面包皮",phonetic:"/krəst/"},
+  {en:"predominate",pos:"v./adj.",cn:"占主导地位；占优势",phonetic:"/prɪˈdɑməˌneɪt/"},
+  {en:"crevasse",pos:"n.",cn:"冰川裂隙，裂缝",phonetic:"/krəˈvæs/"},
+  {en:"savannah",pos:"n.",cn:"稀树草原",phonetic:"/səˈvænə/"},
+  {en:"porous",pos:"adj.",cn:"多孔的，透水的",phonetic:"/ˈpɔrəs/"},
+  {en:"depress",pos:"n.",cn:"使降低；使沮丧",phonetic:"/dɪˈprɛs/"},
+  {en:"recede",pos:"n.",cn:"后退，逐渐远离",phonetic:"/rɪˈsid/"},
+  {en:"temporal",pos:"adj.",cn:"时间的；世俗的",phonetic:"/ˈtɛmpərəl/"},
+  {en:"terrestrial",pos:"adj.",cn:"地球上的，陆地的",phonetic:"/tərˈɛstriəl/"},
+  {en:"overcast",pos:"n.",cn:"阴天的",phonetic:"/ˈoʊvərˌkæst/"},
+  {en:"compact",pos:"n.",cn:"压紧；紧凑的；小型的",phonetic:"/ˈkɑmpækt/"},
+  {en:"subside",pos:"n.",cn:"下沉；平息",phonetic:"/səbˈsaɪd/"},
+  {en:"overlie",pos:"n.",cn:"置于…上面",phonetic:"/overlie*/"},
+  {en:"coloration",pos:"n.",cn:"自然色彩，花纹",phonetic:"/ˌkələrˈeɪʃən/"},
+  {en:"strait",pos:"n.",cn:"海峡；困境",phonetic:"/streɪt/"},
+  {en:"stuat",pos:"n.",cn:"假定，假设",phonetic:"/stuat*/"},
+  {en:"epoch",pos:"n.",cn:"时期，时代",phonetic:"/ˈɛpək/"},
+  {en:"bedrock",pos:"n.",cn:"基岩；基本原则",phonetic:"/ˈbɛˌdrɑk/"},
+  {en:"silt",pos:"n.",cn:"淤泥；淤塞",phonetic:"/sɪlt/"},
+  {en:"updraft",pos:"n.",cn:"上升气流",phonetic:"/ˈəpˌdræft/"},
+  {en:"thaw",pos:"n.",cn:"解冻；关系缓和",phonetic:"/θɔ/"},
+  {en:"moist",pos:"n.",cn:"潮湿的",phonetic:"/mɔɪst/"},
+  {en:"desiccation",pos:"n.",cn:"干涸，枯竭",phonetic:"/ˌdɛsəˈkeɪʃən/"},
+  {en:"glaze",pos:"n.",cn:"釉；上釉；装玻璃",phonetic:"/gleɪz/"},
+  {en:"precipitation",pos:"n.",cn:"降水；沉淀；仓促",phonetic:"/prɪˌsɪpɪˈteɪʃən/"},
+  {en:"orient",pos:"n.",cn:"使朝向；定位；东方",phonetic:"/ˈɔriˌɛnt/"},
+  {en:"fiery",pos:"n.",cn:"火一般的；暴躁的",phonetic:"/ˈfaɪəri/"},
+  {en:"contraction",pos:"n.",cn:"收缩，缩小",phonetic:"/kənˈtrækʃən/"},
+  {en:"constituent",pos:"n.",cn:"成分；选民；组成的",phonetic:"/kənˈstɪʧuənt/"},
+],
+Day26: [
+  {en:"sedimentary",pos:"n.",cn:"沉积的",phonetic:"/ˌsɛdəˈmɛntəri/"},
+  {en:"elevated",pos:"adj./v.",cn:"高出地面的；偏高的",phonetic:"/ˈɛləˌveɪtɪd/"},
+  {en:"impermeable",pos:"adj.",cn:"不渗漏的",phonetic:"/impermeable*/"},
+  {en:"discredit",pos:"n.",cn:"使不相信；损害名誉",phonetic:"/dɪˈskrɛdət/"},
+  {en:"traverse",pos:"n.",cn:"穿越；横穿",phonetic:"/ˈtrævərs/"},
+  {en:"thrust",pos:"n.",cn:"猛推；刺；要点",phonetic:"/θrəst/"},
+  {en:"desertification",pos:"n.",cn:"荒漠化；沙漠化",phonetic:"/desertification*/"},
+  {en:"uneven",pos:"n.",cn:"不规则的；不平坦的",phonetic:"/əˈnivən/"},
+  {en:"misconception",pos:"n.",cn:"误解；错误观念",phonetic:"/mɪskənˈsɛpʃən/"},
+  {en:"envision",pos:"n.",cn:"设想；展望",phonetic:"/ɛnˈvɪʒən/"},
+  {en:"saturate",pos:"v./adj.",cn:"饱和；浸透",phonetic:"/ˈsæʧərˌeɪt/"},
+  {en:"crevice",pos:"n.",cn:"岩石裂缝，裂隙",phonetic:"/ˈkrɛvəs/"},
+  {en:"semiarid",pos:"n.",cn:"半干旱的",phonetic:"/semiarid*/"},
+  {en:"pore",pos:"n.",cn:"孔隙；认真研读",phonetic:"/pɔr/"},
+  {en:"cartography",pos:"n.",cn:"地图绘制，制图学",phonetic:"/cartography*/"},
+  {en:"unaware",pos:"n.",cn:"没有意识到的",phonetic:"/ˌənəˈwɛr/"},
+  {en:"scarce",pos:"n.",cn:"缺乏的；少见的",phonetic:"/skɛrs/"},
+  {en:"collision",pos:"n.",cn:"碰撞；冲突",phonetic:"/kəˈlɪʒən/"},
+  {en:"beneath",pos:"n.",cn:"在…之下",phonetic:"/bɪˈniθ/"},
+  {en:"rotate",pos:"v./adj.",cn:"旋转；轮换",phonetic:"/ˈroʊˌteɪt/"},
+  {en:"orbital",pos:"adj.",cn:"轨道的",phonetic:"/ˈɔrbətəl/"},
+  {en:"swirl",pos:"n.",cn:"打旋；旋涡形",phonetic:"/swərl/"},
+  {en:"synchronize",pos:"v.",cn:"同步",phonetic:"/ˈsɪŋkrəˌnaɪz/"},
+  {en:"proponent",pos:"n.",cn:"支持者，拥护者",phonetic:"/prəˈpoʊnənt/"},
+  {en:"rim",pos:"n.",cn:"边缘；构成…的边缘",phonetic:"/rɪm/"},
+  {en:"void",pos:"n.",cn:"缺乏的；无效的；空的；空间",phonetic:"/vɔɪd/"},
+  {en:"stony",pos:"n.",cn:"多石头的；冷漠的",phonetic:"/ˈstoʊni/"},
+  {en:"deform",pos:"n.",cn:"使变形",phonetic:"/ˌdiˈfɔrm/"},
+  {en:"celestial",pos:"adj.",cn:"天空的，天上的",phonetic:"/səˈlɛsʧəl/"},
+  {en:"zenith",pos:"n.",cn:"天顶；顶点，巅峰",phonetic:"/ˈzinɪθ/"},
+  {en:"expanse",pos:"n.",cn:"一大片，广阔",phonetic:"/ɪkˈspæns/"},
+  {en:"prevailing",pos:"v./n.",cn:"盛行的，流行的",phonetic:"/prɪˈveɪlɪŋ/"},
+  {en:"discern",pos:"n.",cn:"辨别；察觉",phonetic:"/dɪˈsərn/"},
+  {en:"sunspot",pos:"n.",cn:"太阳黑子",phonetic:"/ˈsənˌspɑt/"},
+  {en:"spew",pos:"n.",cn:"喷出，涌出",phonetic:"/spju/"},
+  {en:"proximity",pos:"n.",cn:"接近；邻近",phonetic:"/prɑkˈsɪməti/"},
+  {en:"gigantic",pos:"adj.",cn:"巨大的，庞大的",phonetic:"/ʤaɪˈgænɪk/"},
+  {en:"assortment",pos:"n.",cn:"各种各样",phonetic:"/əˈsɔrtmənt/"},
+  {en:"interplanetary",pos:"n.",cn:"行星间的",phonetic:"/ˌɪntərˈplænəˌtɛri/"},
+  {en:"cosmologist",pos:"n.",cn:"宇宙学家",phonetic:"/cosmologist*/"},
+  {en:"observatory",pos:"n.",cn:"天文台，观测站",phonetic:"/əbˈzərvəˌtɔri/"},
+  {en:"suspicious",pos:"adj.",cn:"持怀疑态度的；可疑的",phonetic:"/səˈspɪʃəs/"},
+  {en:"precursor",pos:"n.",cn:"先驱，前兆",phonetic:"/priˈkərsər/"},
+  {en:"subsistence",pos:"n.",cn:"自给自足，勉强维持生活",phonetic:"/səbˈsɪstəns/"},
+  {en:"graze",pos:"n.",cn:"放牧；吃草；擦伤",phonetic:"/greɪz/"},
+  {en:"hemp",pos:"n.",cn:"麻类纤维作物",phonetic:"/hɛmp/"},
+  {en:"fearsome",pos:"n.",cn:"可怕的，吓人的",phonetic:"/ˈfɪrsəm/"},
+  {en:"intrinsic",pos:"adj.",cn:"内在的；固有的",phonetic:"/ˌɪnˈtrɪnsɪk/"},
+  {en:"inaccessible",pos:"adj.",cn:"达不到的，不可及的",phonetic:"/ˌɪnəkˈsɛsəbəl/"},
+  {en:"inadvertently",pos:"adv./adj.",cn:"无意地，不经意地",phonetic:"/ˌɪnədˈvərtəntli/"},
+],
+Day27: [
+  {en:"feral",pos:"adj.",cn:"野生的",phonetic:"/ˈfɛrəl/"},
+  {en:"drench",pos:"n.",cn:"使湿透",phonetic:"/drɛnʧ/"},
+  {en:"plot",pos:"n.",cn:"小块土地；阴谋；情节",phonetic:"/plɑt/"},
+  {en:"intentional",pos:"adj.",cn:"故意的，存心的",phonetic:"/ˌɪnˈtɛnʃənəl/"},
+  {en:"rye",pos:"n.",cn:"黑麦",phonetic:"/raɪ/"},
+  {en:"devoid",pos:"n.",cn:"没有的，完全缺乏的",phonetic:"/dɪˈvɔɪd/"},
+  {en:"uncultivated",pos:"adj./v.",cn:"未经耕作的",phonetic:"/uncultivated*/"},
+  {en:"agroforestry",pos:"n.",cn:"农林业",phonetic:"/agroforestry*/"},
+  {en:"factor",pos:"n.",cn:"因素；因子",phonetic:"/ˈfæktər/"},
+  {en:"cylinder",pos:"n.",cn:"圆柱体；气缸",phonetic:"/ˈsɪlɪndər/"},
+  {en:"penchant",pos:"n.",cn:"爱好，嗜好",phonetic:"/ˈpɛnʧənt/"},
+  {en:"conclusive",pos:"adj.",cn:"结论性的",phonetic:"/kənˈklusɪv/"},
+  {en:"ultrasound",pos:"n.",cn:"超声波",phonetic:"/ˌəltrəˈsaʊnd/"},
+  {en:"diffuse",pos:"n.",cn:"扩散；传播；弥漫的",phonetic:"/dɪfˈjuz/"},
+  {en:"dim",pos:"n.",cn:"昏暗的；模糊的；变暗淡",phonetic:"/dɪm/"},
+  {en:"buoyancy",pos:"n.",cn:"浮力；轻松愉快的心情",phonetic:"/ˈbɔɪənsi/"},
+  {en:"droplet",pos:"n.",cn:"小滴",phonetic:"/ˈdrɑplət/"},
+  {en:"deformation",pos:"n.",cn:"变形；畸形",phonetic:"/ˌdifɔrˈmeɪʃən/"},
+  {en:"hexagonal",pos:"adj.",cn:"六角形的",phonetic:"/hɛkˈsægənəl/"},
+  {en:"infrared",pos:"adj./v.",cn:"红外线的",phonetic:"/ˌɪnfrərˈɛd/"},
+  {en:"diagonal",pos:"adj.",cn:"斜线；对角线的",phonetic:"/daɪˈægənəl/"},
+  {en:"miscalculate",pos:"v./adj.",cn:"误算",phonetic:"/mɪˈskælkjəˌleɪt/"},
+  {en:"isotope",pos:"n.",cn:"同位素",phonetic:"/ˈaɪsəˌtoʊp/"},
+  {en:"respiration",pos:"n.",cn:"呼吸",phonetic:"/ˌrɛspərˈeɪʃən/"},
+  {en:"combustion",pos:"n.",cn:"燃烧",phonetic:"/kəmˈbəsʧən/"},
+  {en:"repel",pos:"n.",cn:"驱除；击退；使厌恶",phonetic:"/rɪˈpɛl/"},
+  {en:"precipitate",pos:"v./adj.",cn:"加速；沉淀；突如其来的",phonetic:"/prɪˈsɪpɪˌteɪt/"},
+  {en:"loosen",pos:"n.",cn:"使变松；放宽",phonetic:"/ˈlusən/"},
+  {en:"ambient",pos:"n.",cn:"周围的",phonetic:"/ˈæmbiənt/"},
+  {en:"forerunner",pos:"n.",cn:"先驱；前兆",phonetic:"/ˈfɔˌrənər/"},
+  {en:"platinum",pos:"n.",cn:"铂，白金",phonetic:"/ˈplætənəm/"},
+  {en:"zinc",pos:"n.",cn:"锌",phonetic:"/zɪŋk/"},
+  {en:"nickel",pos:"n.",cn:"镍；五分镍币",phonetic:"/ˈnɪkəl/"},
+  {en:"extraction",pos:"n.",cn:"提取；抽出；摘录",phonetic:"/ɛkˈstrækʃən/"},
+],
+
+        };
+        // 全局变量
+        let globalWordCount = 0;
+        let selectDay = "all";
+        let allStudentData = {};
+        let currentStudent = "";
+        let studentWordPool = [];
+        let wordIndex = 0;
+        let currentWord = null;
+        // DOM
+        const tabBtns = document.querySelectorAll(".tab-btn");
+        const tabContents = document.querySelectorAll(".tab-content");
+        const audioCorrect = document.getElementById("audio-correct");
+        const audioWrong = document.getElementById("audio-wrong");
+        const setupArea = document.getElementById("setup-area");
+        const testArea = document.getElementById("test-area");
+        const resultArea = document.getElementById("result-area");
+        const cardContainer = document.getElementById("card-container");
+        const showChinese = document.getElementById("show-chinese");
+        const showPos = document.getElementById("show-pos");
+        const showPhonetic = document.getElementById("show-phonetic");
+        const spellInput = document.getElementById("spell-input");
+        const feedbackText = document.getElementById("feedback-text");
+        const currentUserTip = document.getElementById("current-user-tip");
+        const studentLogBox = document.getElementById("tested-student-log");
+        const selectDayLib = document.getElementById("select-day-lib");
+        const totalWordNum = document.getElementById("total-word-num");
+        const startBtn = document.getElementById("start-btn");
+        const startSingleTest = document.getElementById("start-single-test");
+        const studentNameInput = document.getElementById("current-student-name");
+        const submitSpell = document.getElementById("submit-spell");
+        const nextWord = document.getElementById("next-word");
+        const finishStudent = document.getElementById("finish-student");
+        const showAllResultBtn = document.getElementById("show-all-result");
+        const backSetupBtn = document.getElementById("back-setup");
+        const restartBtn = document.getElementById("restart-btn");
+        const addLibDay = document.getElementById("add-lib-day");
+        const newWordInput = document.getElementById("new-word-input");
+        const addWordBtn = document.getElementById("add-word-btn");
+        const wordLibView = document.getElementById("word-lib-view");
+        const repeatAudioBtn = document.getElementById("repeat-audio");
+        // Tab切换
+        tabBtns.forEach(btn=>{
+            btn.onclick = ()=>{
+                const target = btn.dataset.tab;
+                tabBtns.forEach(b=>b.classList.remove("active"));
+                btn.classList.add("active");
+                tabContents.forEach(c=>c.classList.add("hidden"));
+                document.getElementById(target).classList.remove("hidden");
+                if(target === "lib-tab") renderWordLibView();
+            }
+        })
+        // 复读按钮绑定事件
+        repeatAudioBtn.onclick = function(){
+            if(currentWord) speakWord(currentWord.en);
+        }
+        // 朗读单词
+        function speakWord(wordEn) {
+            speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(wordEn);
+            const voices = speechSynthesis.getVoices();
+            const pref = voices.find(v => v.lang.startsWith("en") && (v.name.includes("Google") || v.name.includes("Microsoft") || v.name.includes("Natural")));
+            if (pref) utter.voice = pref;
+            utter.lang = "en-US";
+            utter.rate = 0.88;
+            utter.pitch = 1.05;
+            utter.volume = 1;
+            speechSynthesis.speak(utter);
+        }
+        // 洗牌
+        function shuffleArr(arr) {
+            const copy = [...arr];
+            for(let i=copy.length-1;i>0;i--){
+                const j = Math.floor(Math.random()*(i+1));
+                [copy[i],copy[j]] = [copy[j],copy[i]];
+            }
+            return copy;
+        }
+        // 获取选中词库数组
+        function getSelectWordList(){
+            if(selectDay === "all"){
+                let all = [];
+                Object.values(wordLibAll).forEach(arr=>all = all.concat(arr));
+                return all;
+            }else{
+                return wordLibAll[selectDay] || [];
+            }
+        }
+        // 更新已完成考生日志
+        function refreshStudentLog() {
+            const names = Object.keys(allStudentData);
+            if(names.length === 0) {
+                studentLogBox.innerHTML = "<p>已完成测试考生：无</p>";
+                return;
+            }
+            let html = "<p>已完成测试考生：" + names.join("、") + "</p>";
+            studentLogBox.innerHTML = html;
+        }
+        // 渲染词库查看页面（新增词性展示）
+        function renderWordLibView(){
+            let html = "";
+            Object.keys(wordLibAll).forEach(day=>{
+                const list = wordLibAll[day];
+                html += `<div class="wordlib-day-block"><h4>${day}（共${list.length}个）</h4>`;
+                list.forEach(w=>{
+                    html += `<span class="wordlib-item">${w.en}【${w.pos}】｜${w.cn}</span>`;
+                })
+                html += "</div>";
+            })
+            wordLibView.innerHTML = html;
+        }
+        // 新增词汇入库（适配四字段：英文|词性|中文|音标）
+        addWordBtn.onclick = function(){
+            const day = addLibDay.value;
+            const text = newWordInput.value.trim();
+            if(!text){
+                alert("请输入新增词汇");
+                return;
+            }
+            const lines = text.split("\n").filter(l=>l.trim());
+            let addCount = 0;
+            lines.forEach(line=>{
+                const parts = line.split("|").map(p=>p.trim());
+                if(parts.length ===4){
+                    const [en,pos,cn,phonetic] = parts;
+                    wordLibAll[day].push({en,pos,cn,phonetic});
+                    addCount++;
+                }
+            })
+            newWordInput.value = "";
+            alert(`成功新增${addCount}个词汇到${day}`);
+            renderWordLibView();
+        }
+        // 进入测试页
+        startBtn.onclick = function(){
+            selectDay = selectDayLib.value;
+            const totalNum = Number(totalWordNum.value);
+            const libList = getSelectWordList();
+            if(totalNum <1 || totalNum > libList.length){
+                alert(`当前所选词库共${libList.length}个单词，请输入1~${libList.length}之间的数字`);
+                return;
+            }
+            globalWordCount = totalNum;
+            setupArea.classList.add("hidden");
+            testArea.classList.remove("hidden");
+            resultArea.classList.add("hidden");
+            refreshStudentLog();
+        }
+        // 开启单人测试
+        startSingleTest.onclick = function(){
+            const name = studentNameInput.value.trim();
+            if(!name){
+                alert("请输入考生姓名");
+                return;
+            }
+            currentStudent = name;
+            if(!allStudentData[currentStudent]){
+                allStudentData[currentStudent] = {right:0,wrong:0,errorWords:[]};
+            }
+            // 生成独立词池
+            const fullLib = getSelectWordList();
+            studentWordPool = shuffleArr(fullLib).slice(0, globalWordCount);
+            wordIndex = 0;
+            feedbackText.innerHTML = "";
+            cardContainer.classList.remove("hidden");
+            loadNextWord();
+        }
+        // 加载下一个单词（填充词性）
+        function loadNextWord(){
+            feedbackText.innerHTML = "";
+            if(wordIndex >= globalWordCount){
+                alert(`考生【${currentStudent}】全部${globalWordCount}个单词测试完成！可录入下一位考生继续测试`);
+                cardContainer.classList.add("hidden");
+                refreshStudentLog();
+                studentNameInput.value = "";
+                return;
+            }
+            currentWord = studentWordPool[wordIndex];
+            showChinese.innerText = currentWord.cn;
+            showPos.innerText = `词性：${currentWord.pos}`;
+            showPhonetic.innerText = currentWord.phonetic;
+            spellInput.value = "";
+            currentUserTip.innerText = `当前考生：${currentStudent} | 单词进度：${wordIndex+1}/${globalWordCount}`;
+            speakWord(currentWord.en);
+        }
+        // 提交拼写
+        submitSpell.onclick = function(){
+            if(!currentWord) return;
+            const inputVal = spellInput.value.trim().toLowerCase();
+            const realWord = currentWord.en.toLowerCase();
+            const stuData = allStudentData[currentStudent];
+            if(inputVal === realWord){
+                audioCorrect.currentTime = 0;
+                audioCorrect.play();
+                stuData.right +=1;
+                feedbackText.innerHTML = `<div class="text-correct">拼写正确！</div>`;
+            }else{
+                audioWrong.currentTime = 0;
+                audioWrong.play();
+                stuData.wrong +=1;
+                stuData.errorWords.push(currentWord);
+                feedbackText.innerHTML = `<div class="text-wrong">拼写错误，正确单词：${currentWord.en}</div>`;
+            }
+            setTimeout(()=>{
+                wordIndex ++;
+                loadNextWord();
+            },1200);
+        }
+        // 跳过单词
+        nextWord.onclick = function(){
+            if(!currentWord) return;
+            audioWrong.currentTime = 0;
+            audioWrong.play();
+            const stuData = allStudentData[currentStudent];
+            stuData.wrong +=1;
+            stuData.errorWords.push(currentWord);
+            feedbackText.innerHTML = `<div class="text-wrong">跳过该词，记为答错</div>`;
+            setTimeout(()=>{
+                wordIndex ++;
+                loadNextWord();
+            },1000);
+        }
+        // 手动结束考生
+        finishStudent.onclick = function(){
+            if(!currentStudent) return;
+            alert(`提前结束考生【${currentStudent}】测试，当前完成${wordIndex}/${globalWordCount}个单词`);
+            cardContainer.classList.add("hidden");
+            refreshStudentLog();
+            studentNameInput.value = "";
+        }
+        // 查看全部成绩
+        showAllResultBtn.onclick = function(){
+            testArea.classList.add("hidden");
+            resultArea.classList.remove("hidden");
+            renderAllResult();
+        }
+        // 渲染成绩页面（错题增加词性）
+        function renderAllResult(){
+            const tableBody = document.querySelector("#score-table tbody");
+            tableBody.innerHTML = "";
+            const errorWrap = document.getElementById("all-error-word");
+            errorWrap.innerHTML = "";
+            Object.keys(allStudentData).forEach(name=>{
+                const data = allStudentData[name];
+                const total = data.right + data.wrong;
+                const rate = total === 0 ? "0%" : (data.right/total*100).toFixed(1)+"%";
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${name}</td>
+                    <td>${data.right}</td>
+                    <td>${data.wrong}</td>
+                    <td>${total}</td>
+                    <td>${rate}</td>
+                `;
+                tableBody.appendChild(tr);
+                let errHtml = `<p style="font-weight:bold;margin-top:1.2rem;font-size:1.1rem;">${name} 错题列表：</p>`;
+                if(data.errorWords.length === 0){
+                    errHtml += "<span style='color:#38a169'>本次测试无错误词汇</span>";
+                }else{
+                    data.errorWords.forEach(w=>{
+                        errHtml += `<div>• ${w.en}【${w.pos}】｜释义：${w.cn} ｜音标：${w.phonetic}</div>`;
+                    })
+                }
+                errorWrap.innerHTML += errHtml;
+            })
+        }
+        // 返回设置页清空成绩
+        backSetupBtn.onclick = function(){
+            allStudentData = {};
+            currentStudent = "";
+            setupArea.classList.remove("hidden");
+            testArea.classList.add("hidden");
+            resultArea.classList.add("hidden");
+            refreshStudentLog();
+        }
+        // 完全重置
+        restartBtn.onclick = function(){
+            allStudentData = {};
+            currentStudent = "";
+            setupArea.classList.remove("hidden");
+            testArea.classList.add("hidden");
+            resultArea.classList.add("hidden");
+            refreshStudentLog();
+            totalWordNum.value = 20;
+            selectDayLib.value = "all";
+        }
+        // 初始化加载词库视图
+        renderWordLibView();
+    </script>
+</body>
+</html>
